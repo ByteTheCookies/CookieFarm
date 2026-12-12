@@ -20,7 +20,13 @@ bun run start    # serve dist/ (PORT, HOST env vars)
 ```
 
 The OpenAPI pages are generated from `../cookiefarm/server/api/docs/swagger.json`.
-The feedback form sends emails through Resend and needs `RESEND_API_KEY` at runtime.
+The feedback forms (page and selected-text feedback) send emails through Resend and need `RESEND_API_KEY` at runtime.
+
+AI agents can read and search the docs through the MCP server at `/api/mcp`:
+
+```json
+{ "mcpServers": { "cookiefarm-docs": { "url": "https://cookiefarm.bytethecookies.org/api/mcp" } } }
+```
 
 ## Project Notes
 
@@ -28,4 +34,4 @@ The feedback form sends emails through Resend and needs `RESEND_API_KEY` at runt
 - `astro.config.mjs` configures the Fumadocs integration (MDX plugins, last modified dates).
 - `src/lib/source.ts` builds the content source (MDX + OpenAPI) and the `llms.txt` files.
 - `src/components/docs.tsx` and `src/components/home.tsx` are the React islands of the layouts.
-- `src/pages` holds the routes: docs, search index, OG images, `llms.txt`/`.md` files, feedback and `install.sh`.
+- `src/pages` holds the routes: docs, search index, OG images, `llms.txt`/`.md` files, sitemap, feedback, MCP and `install.sh`.

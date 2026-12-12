@@ -7,6 +7,8 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** last modified date, for the sitemap */
+  modified?: Date;
 }
 
 const siteName = 'CookieFarm Documentation';
@@ -14,6 +16,7 @@ const {
   title,
   description = 'Comprehensive documentation for CookieFarm, the ultimate tool for cookie management and exploitation.',
   image,
+  modified,
 } = Astro.props;
 const fullTitle = title ? `${title} | ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
@@ -39,6 +42,7 @@ const ogImage = image && new URL(image, Astro.site);
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@bytethecookies" />
     <meta name="twitter:title" content={fullTitle} />

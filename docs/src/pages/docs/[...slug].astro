@@ -23,7 +23,9 @@ const common = { pathname: Astro.url.pathname, params: Astro.params, tree, title
 const doc = page.type === 'docs' ? await page.data.load() : undefined;
 ---
 
-<Layout title={title} description={description} image={getPageImageUrl(page)}>
+<Layout title={title} description={description} image={getPageImageUrl(page)}
+  modified={page.type === 'docs' ? page.data.lastModified : undefined}
+>
   {
     page.type === 'openapi' ? (
       <OpenAPIDocs client:load transition:persist="docs" {...common} props={page.data.getOpenAPIPageProps()} />
