@@ -1,5 +1,3 @@
-"use client"
-import Link from "next/link";
 import {
   Terminal,
   Zap,
@@ -77,7 +75,7 @@ export function Nav() {
     >
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
+        <a href="/" className="flex items-center gap-2">
           <motion.span
             className="font-mono text-base font-bold text-(--green)"
             whileHover={{ scale: 1.05 }}
@@ -85,20 +83,20 @@ export function Nav() {
           >
             CookieFarm
           </motion.span>
-        </Link>
+        </a>
 
         {/* Nav links */}
         <nav className="flex items-center gap-6">
           <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 400, damping: 10 }}>
-            <Link
-              href={{ pathname: "/docs" }}
+            <a
+              href="/docs"
               className="font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               Docs
-            </Link>
+            </a>
           </motion.div>
           <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 400, damping: 10 }}>
-            <Link
+            <a
               href="https://github.com/ByteTheCookies/CookieFarm"
               target="_blank"
               rel="noopener noreferrer"
@@ -106,7 +104,7 @@ export function Nav() {
             >
               <SiGithub size={14} />
               GitHub
-            </Link>
+            </a>
           </motion.div>
         </nav>
       </div>
@@ -161,14 +159,14 @@ function Hero() {
           transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="mb-14 flex flex-wrap items-center gap-3"
         >
-          <Link
-            href={{ pathname: "/docs" }}
+          <a
+            href="/docs"
             className="group inline-flex items-center gap-2 rounded-md bg-(--green) px-5 py-2.5 font-mono text-sm font-semibold text-[oklch(0.1_0_0)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_4px_oklch(0.55_0.15_145_/_0.3)]"
           >
             Get Started
             <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-          <Link
+          </a>
+          <a
             href="https://github.com/ByteTheCookies/CookieFarm"
             target="_blank"
             rel="noopener noreferrer"
@@ -176,7 +174,7 @@ function Hero() {
           >
             <SiGithub size={14} />
             View on GitHub
-          </Link>
+          </a>
         </motion.div>
 
         {/* Carousel */}
@@ -562,13 +560,13 @@ function FooterCTA() {
             animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.5, delay: 0.3, type: "spring" }}
           >
-            <Link
-              href={{ pathname: "/docs" }}
+            <a
+              href="/docs"
               className="group inline-flex items-center gap-2 rounded-md bg-(--green) px-6 py-3 font-mono text-sm font-semibold text-[oklch(0.1_0_0)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_24px_6px_oklch(0.55_0.15_145_/_0.35)]"
             >
               Read the Docs
               <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
+            </a>
           </motion.div>
         </motion.div>
       </div>
@@ -599,23 +597,23 @@ function Footer() {
         </motion.span>
         <p className="font-mono text-xs text-muted-foreground">
           Built by{" "}
-          <Link
+          <a
             href="https://github.com/ByteTheCookies"
             target="_blank"
             rel="noopener noreferrer"
             className="text-foreground transition-colors hover:text-(--green)"
           >
             ByteTheCookies
-          </Link>
+          </a>
           {" · "}
-          <Link
+          <a
             href="https://github.com/ByteTheCookies/CookieFarm"
             target="_blank"
             rel="noopener noreferrer"
             className="text-foreground transition-colors hover:text-(--green)"
           >
             GitHub
-          </Link>
+          </a>
         </p>
       </div>
     </motion.footer>

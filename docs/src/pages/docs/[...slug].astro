@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Layout from '@/layouts/Layout.astro';
+import { Docs, OpenAPIDocs } from '@/components/docs';
+import { source } from '@/lib/source';
+import { getPageImageUrl, gitConfig } from '@/lib/shared';
+
+export const prerender = true;
+
+export const getStaticPaths = (() => {
+  return source.getPages().map((page) => ({
+    params: { slug: decodeURI(page.slugs.join('/')) || undefined },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+const tree = await source.serializePageTree(source.getPageTree());
+const { title = '', description } = page.data;
+const common = { pathname: Astro.url.pathname, params: Astro.params, tree, title, description };
+const doc = page.type === 'docs' ? await page.data.load() : undefined;
+---
+
+<Layout title={title} description={description} image={getPageImageUrl(page)}>
+  {
+    page.type === 'openapi' ? (
+      <OpenAPIDocs client:load transition:persist="docs" {...common} props={page.data.getOpenAPIPageProps()} />
+    ) : (
+      <Docs
+        client:load
+        transition:persist="docs"
+        {...common}
+        toc={doc!.toc}
+        full={page.data.full}
+        lastModified={page.data.lastModified}
+        markdownUrl={`${page.url}.md`}
+        githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/docs/content/docs/${encodeURI(page.path)}`}
+      >
+        {doc && <doc.body />}
+      </Docs>
+    )
+  }
+</Layout>
