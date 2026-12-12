@@ -1,11 +1,9 @@
 ---
 title: Client Authentication
-description: Login/logout for `ckc` and local session handling.
+description: Log ckc in and out of the server.
 ---
 
-# Client Authentication
-
-Client auth is cookie-JWT based, with token stored locally in `~/.config/cookiefarm/session`.
+`ckc` authenticates with a JWT cookie. The token is stored in `~/.config/cookiefarm/session`.
 
 ## Login
 
@@ -19,16 +17,16 @@ Example:
 ckc login -u team01 -P SuperSecret -H 127.0.0.1 -p 8080
 ```
 
-What it does:
+Login does four things:
 
-1. if `-H/-p` are given, updates and persists local config (`client.yml`) with the new host/port
-2. logs in through `/api/v1/auth/login`
-3. stores session token
-4. fetches shared config and writes `shared.yml`
+1. If `-H` or `-p` is given, saves the new host and port to `client.yml`.
+2. Calls `POST /api/v1/auth/login`.
+3. Stores the session token.
+4. Fetches the shared config and writes `shared.yml`.
 
 <Callout type='warn'>
 
-`-H/-p` on `login` only set host/port. https is still configured via `ckc config edit -s`.
+`-H` and `-p` on `login` only set host and port. Turn on HTTPS with `ckc config edit -s`.
 
 </Callout>
 
@@ -40,9 +38,9 @@ What it does:
 ckc logout
 ```
 
-![Logout Flow](/docs/logout.png)
+Deletes the local `session` file.
 
-Removes local `session` file.
+![Logout Flow](/docs/logout.png)
 
 ## Show current config
 
@@ -54,5 +52,7 @@ ckc config show
 
 ## Common Errors
 
-- `Login failed`: wrong password or server unreachable.
-- `shared configuration has changed`: run login again (`ckc login -u <user> -P <password>`) to resync `shared.yml`.
+| Message | Cause and fix |
+| --- | --- |
+| `Login failed` | Wrong password, or the server is unreachable |
+| `shared configuration has changed` | The server config changed. Run `ckc login` again to resync `shared.yml` |

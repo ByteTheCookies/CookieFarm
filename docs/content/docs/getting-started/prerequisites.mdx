@@ -1,24 +1,21 @@
 ---
 title: Prerequisites
-description: Minimum requirements to run CookieFarm in an Attack/Defense CTF.
+description: What you need before installing CookieFarm.
 ---
 
-# Prerequisites
+## Required
 
-## Minimum required
-
-- Docker + Docker Compose
-- Python 3.13+
-- pip
-- access to competition network (team network + checker)
+- Docker with Docker Compose (server)
+- Python 3.12+ and `pip` (client)
+- Access to the game network: the other teams and the flag checker
 
 ## Recommended
 
-- Linux (or WSL2 on Windows)
-- `curl` for endpoint checks
-- separate terminals for server and exploit logs
+- Linux, or WSL2 on Windows
+- `curl`, to check endpoints
+- Separate terminals for server logs and exploit logs
 
-## Quick validation
+## Check
 
 ```bash
 docker --version
@@ -27,4 +24,4 @@ python3 --version
 pip --version
 ```
 
-If any of these is missing, complete your toolchain setup before continuing.
+Each command should print a version.

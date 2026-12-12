@@ -1,24 +1,22 @@
 ---
 title: Client Installation
-description: Install the `ckc` client from the Python package `cookiefarm`.
+description: Install ckc from the cookiefarm Python package.
 ---
 
-# Client Installation
-
-`ckc` is distributed through the Python package `cookiefarm`.
+`ckc` ships inside the `cookiefarm` Python package, together with the exploit library.
 
 ## Prerequisites
 
-- Python 3.13+
+- Python 3.12+
 - `pip`
 
-## Installation (venv)
+## Install in a virtual environment
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install --upgrade cookiefarm requests
+pip install --upgrade cookiefarm
 ```
 
 Verify:
@@ -34,7 +32,6 @@ ckc --help
 pip install --upgrade cookiefarm
 ```
 
-## Practical Notes
+## Troubleshooting
 
-- If `ckc` is not found, make sure your virtual environment is active.
-- In CI, always use a dedicated virtual environment.
+If `ckc` is not found, activate the virtual environment it was installed in.

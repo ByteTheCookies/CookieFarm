@@ -1,37 +1,32 @@
 ---
 title: Server Configuration
-description: Real CookieFarm server configuration using `.env` and `config.yml`.
+description: Every field of the server's .env and config.yml.
 ---
 
-# Server Configuration
+The server reads two files:
 
-CookieFarm uses two configuration sources:
-
-1. `.env` (server runtime settings)
-2. `config.yml` (A/D and shared runtime settings)
+- **`.env`**: how `cks` itself runs (port, password, where the config comes from).
+- **`config.yml`**: the game: checker, ticks, teams, services, flag format. Optional, since the same values can be set from the dashboard.
 
 ## `.env`
 
-Minimal example:
-
-```text
+```bash title=".env"
 PORT=8080
 PASSWORD=SuperSecret
 CONFIG_FILE=config.yml
 DEBUG=false
 ```
 
-Fields:
-- `PORT`: server HTTP port
-- `PASSWORD`: dashboard/client login password
-- `CONFIG_FILE`: if `config.yml`, load config from file at boot
-- `DEBUG`: verbose logging
+| Variable | Description |
+| --- | --- |
+| `PORT` | HTTP port for the API and dashboard |
+| `PASSWORD` | Password for clients and the dashboard |
+| `CONFIG_FILE` | Path to `config.yml`, loaded at boot. Leave empty to configure from the dashboard |
+| `DEBUG` | `true` for verbose logs |
 
 ## `config.yml`
 
-Example:
-
-```yaml
+```yaml title="config.yml"
 configured: true
 
 server:
@@ -41,8 +36,8 @@ server:
   max_flag_batch_size: 500
   protocol: "cc_http"
   tick_time: 120
-  start_time: "00:00:00"
-  end_time: "23:59:59"
+  start_time: "2025-10-01T09:00:00Z"
+  end_time: "2025-10-01T17:00:00Z"
   flag_ttl: 5
 
 shared:
@@ -58,18 +53,53 @@ shared:
   flagids_format: "[service].[team].[id]"
 ```
 
-## Most important competition fields
+### `server`
 
-- `server.submit_flag_checker_time`: checker submit frequency
-- `server.max_flag_batch_size`: checker batch size
-- `server.protocol`: submit protocol plugin
-- `shared.regex_flag`: regex used by exploit runtime
-- `shared.services`: service-to-port map
-- `shared.url_flag_ids`: flag IDs endpoint
-- `shared.flagids_format`: flag IDs structure
+Used by `cks` only.
 
-## Operational notes
+| Field | Description |
+| --- | --- |
+| `url_flag_checker` | Game flag checker endpoint. If empty, flags are stored but never submitted |
+| `team_token` | Your team's token for the checker |
+| `submit_flag_checker_time` | Seconds between submit cycles |
+| `max_flag_batch_size` | Max flags per submit request |
+| `protocol` | Submit protocol plugin, see [Protocol Development](/docs/server/protocol-development) |
+| `tick_time` | Game tick, in seconds |
+| `start_time`, `end_time` | Game start and end, ISO 8601 in UTC |
+| `flag_ttl` | Flag lifetime, in ticks. A flag expires after `flag_ttl × tick_time` seconds |
 
-- If `url_flag_checker` is empty, server stores flags but cannot forward them.
-- `flag_ttl` is in ticks (`flag_ttl * tick_time` seconds).
-- `flagids_format`: flag IDs structure that defines how flags are formatted (e.g., `[service].[team].[id]` means flags follow a pattern with service name, team number, and flag ID separated by dots)
+### `shared`
+
+Pushed to every client at login and used by the exploit runtime.
+
+| Field | Description |
+| --- | --- |
+| `services` | Service name → port. `-n` on `ckc` must match a key here |
+| `regex_flag` | Regex that finds flags in exploit output |
+| `format_ip_teams` | Team IP pattern. `{}` is replaced by the team ID |
+| `range_ip_teams` | Number of teams |
+| `my_team_id` | Your team ID, skipped when attacking |
+| `nop_team` | ID of the NOP team, used by `ckc exploit test` |
+| `url_flag_ids` | URL of the game's flag IDs endpoint |
+| `flagids_format` | Path to a team's flag IDs inside that JSON, see below |
+
+### `flagids_format`
+
+The flag IDs endpoint returns a nested JSON object. `flagids_format` says how to walk it, one dot-separated segment per level:
+
+| Segment | Meaning |
+| --- | --- |
+| `[service]` | Key equal to the service being attacked |
+| `[team]` | Every key at this level is a team ID |
+| `[id]` | The flag IDs. Must be the last segment |
+| any other word | A literal key |
+
+Each of `[service]`, `[team]` and `[id]` must appear exactly once.
+
+For example, a game that serves:
+
+```json
+{ "flag_ids": { "CookieService": { "3": ["user_a", "user_b"] } } }
+```
+
+needs `flag_ids.[service].[team].[id]`, and the exploit for team `3` receives `flag_ids=["user_a", "user_b"]`. The default is `[service].[team].[id]`.

@@ -1,44 +1,28 @@
 ---
 title: Dashboard Overview
-description: CookieFarm dashboard overview covering the Dashboard, Flags, Charts, and Config views.
+description: The views of the CookieFarm dashboard and what each one is for.
 ---
 
-# Dashboard Overview
+The dashboard is served by `cks` at `/`. Log in with the server `PASSWORD`.
 
-The current dashboard is a modern React Single Page Application (SPA) focused on flag operations, monitoring, and runtime configuration.
+![Dashboard](/docs/dashboard.png)
 
-Main entry point: `/` (Dashboard).
+## Views
 
-![Dashboard Overview](/docs/dashboard.png)
-![Dashboard Overview](/docs/charts.png)
-![Dashboard Overview](/docs/config.png)
+| View | Path | What it shows |
+| --- | --- | --- |
+| Dashboard | `/` | Collector status, stats bar, manual submit/delete, latest 25 flags |
+| Flags | `/flags` | Every flag, filterable by status, service, team and text, with pagination |
+| Exploits | `/exploits` | Exploit sources uploaded to the server, see [Exploit Management](/docs/dashboard/exploit-management) |
+| Charts | `/charts` | Flag statuses and submit timing over time |
+| Config | `/config` | Server and shared config editor, see [Config & Manual Operations](/docs/dashboard/config-management) |
 
-## Core Views
+![Charts](/docs/charts.png)
 
-The UI is split into several dedicated views:
+![Config](/docs/config.png)
 
-- **Dashboard (`/`)**: Collector overview, stats bar, manual flag submit/delete, and a quick look at the latest 25 flags.
-- **Flags (`/flags`)**: Comprehensive flag table with advanced filtering (by status, service, team, search), pagination, and adjustable rows-per-page.
-- **Charts (`/charts`)**: Visualizations and graphs summarizing flag statuses and submission performance.
-- **Config (`/config`)**: A dedicated page for editing server and shared configuration parameters.
+## Refresh
 
-## Main workflows
+Dashboard and Flags reload on their own every 5 s, 10 s, 1 min or 2 min (your choice), and both have a **Reload** button. 10 s is a good default during a game: fresh enough, without flooding the server.
 
-### Monitor flags
-
-Data is loaded seamlessly via the API. You can view recent flags directly on the Dashboard, or navigate to the Flags page for historical data and targeted filtering. Both pages support auto-reloading with configurable intervals (e.g., 5s, 10s, 1m, 2m).
-
-### Manual submit and delete
-
-From the main Dashboard view:
-- Type a flag in the "Manual Flag" input field.
-- Click `Submit` to queue the flag for processing (API call: `POST /api/v1/submit-flag`).
-- Click `Delete` to remove a specific invalid test flag (API call: `DELETE /api/v1/delete-flag?flag=...`).
-
-### Update config
-
-- Navigate to the Config page (`/config`).
-- Modify server parameters or shared client settings.
-- Save the configuration (API call: `POST /api/v1/config`).
-
-Saving the config restarts the backend server loops and broadcasts the config event to connected clients over CKP.
+What to look for while the game runs: [Monitoring](/docs/dashboard/monitoring).

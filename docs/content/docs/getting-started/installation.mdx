@@ -1,26 +1,26 @@
 ---
 title: Installation
-description: Install CookieFarm server and client for competition use.
+description: Install the CookieFarm server and client.
 ---
-
-# Installation
 
 ## Server
 
-### Automatic method
+### Install script
 
 ```bash
 bash -c "$(curl -sSL cookiefarm.bytethecookies.org/install.sh)"
 ```
 
-### Manual method
+The script asks for port, password and the game config, writes `.env` and `config.yml`, and starts the server with Docker Compose.
+
+### Manually
 
 ```bash
 git clone https://github.com/ByteTheCookies/CookieFarm.git
 cd CookieFarm/cookiefarm
 ```
 
-Configure `.env` and `config.yml`, then start:
+Fill in `.env` and `config.yml` (see [Server Configuration](/docs/server/configuration)), then start it:
 
 ```bash
 docker compose up -d
@@ -31,12 +31,10 @@ docker compose up -d
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install --upgrade pip
-pip install --upgrade cookiefarm requests
-```
-
-Verify:
-
-```bash
+pip install --upgrade cookiefarm
 ckc --version
 ```
+
+The package installs both `ckc` and the exploit library. Details in [Client Installation](/docs/client/installation).
+
+Next: [Quick Start](/docs/getting-started/quick-start).

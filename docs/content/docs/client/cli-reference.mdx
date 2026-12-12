@@ -1,156 +1,135 @@
 ---
 title: CLI Reference
-description: Practical reference for currently available `ckc` commands.
+description: Every ckc command and flag.
 ---
-
-# CLI Reference
-
-Base syntax:
 
 ```bash
 ckc [global flags] <command> [subcommand] [flags]
 ```
 
-Global flags:
-
-- `-D, --debug`
-- `-B, --banner`
+| Global flag | Description |
+| --- | --- |
+| `-D, --debug` | Debug logging |
+| `-B, --banner` | Show the banner on startup |
 
 ## `ckc login`
 
-Login and shared config sync.
+Logs in and syncs the shared config from the server.
 
-Flags:
-- `-u, --username`
-- `-P, --password` (required)
-- `-H, --host`
-- `-p, --port`
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-P, --password` | | Server password (required) |
+| `-u, --username` | `cookieguest` | Username shown in the dashboard |
+| `-H, --host` | | Server host, saved to `client.yml` |
+| `-p, --port` | | Server port, saved to `client.yml` |
 
-Note:
-- `-H/-p` update and persist local config during login; https is still configured via `ckc config edit`.
+HTTPS can only be turned on with `ckc config edit -s`.
 
-![ckc login example](/docs/login.png)
+![ckc login](/docs/login.png)
 
 ## `ckc logout`
 
-Removes local session.
+Deletes the local session.
 
-![ckc logout example](/docs/logout.png)
+![ckc logout](/docs/logout.png)
 
-## `ckc config`
-
-### `ckc config edit`
+## `ckc config edit`
 
 Updates `client.yml`.
 
-Flags:
-- `-H, --host`
-- `-p, --port`
-- `-u, --username`
-- `-s, --https`
+| Flag | Description |
+| --- | --- |
+| `-H, --host` | Server host |
+| `-p, --port` | Server port |
+| `-u, --username` | Username |
+| `-s, --https` | Use HTTPS |
 
-![ckc config edit example](/docs/config_edit.png)
+![ckc config edit](/docs/config_edit.png)
 
-### `ckc config reset`
+## `ckc config reset`
 
-Resets local config to defaults.
+Resets `client.yml` to the defaults.
 
-![ckc config reset example](/docs/config_reset.png)
+![ckc config reset](/docs/config_reset.png)
 
-### `ckc config show`
+## `ckc config show`
 
 Prints `client.yml` and `shared.yml`.
 
-![ckc config show example](/docs/config_show.png)
+![ckc config show](/docs/config_show.png)
 
-## `ckc exploit`
+## `ckc exploit create`
 
-### `ckc exploit create`
+Creates an exploit from the template in `~/.config/cookiefarm/exploits/`.
 
-Creates Python exploit template.
+| Flag | Description |
+| --- | --- |
+| `-n, --name` | Exploit name (required) |
 
-Flags:
-- `-n, --name` (required)
+![ckc exploit create](/docs/exploit_create.png)
 
-![ckc exploit create example](/docs/exploit_create.png)
+## `ckc exploit remove`
 
-### `ckc exploit remove`
+Deletes an exploit file.
 
-Removes exploit template.
+| Flag | Description |
+| --- | --- |
+| `-n, --name` | Exploit name (required) |
 
-Flags:
-- `-n, --name` (required)
+![ckc exploit remove](/docs/exploit_remove.png)
 
-![ckc exploit remove example](/docs/exploit_remove.png)
+## `ckc exploit test` and `ckc exploit run`
 
-### `ckc exploit test`
+`test` runs against the NOP team only. `run` runs against every team, every tick.
 
-Runs exploit in test mode (`-x` at Python runtime), typically against NOP team.
+| Flag | Default | Description |
+| --- | --- | --- |
+| `-e, --exploit` | | Exploit name or path (required) |
+| `-n, --name` | | Service name |
+| `-t, --tick` | `120` | Seconds between rounds |
+| `-W, --worker` | `10` | Concurrent workers |
+| `-P, --process_mode` | `false` | Use processes instead of threads |
+| `-d, --detach` | `false` | Run in the background |
+| `-S, --submit` | `false` | `run` only. Send flags over HTTP instead of CKP |
 
-Flags:
-- `-e, --exploit` (required)
-- `-n, --name`
-- `-d, --detach`
-- `-t, --tick` (default `120`)
-- `-W, --workers_number` (default `5`)
+![ckc exploit run](/docs/exploit_run.png)
 
-![ckc exploit test example](/docs/exploit_test.png)
+## `ckc exploit list`
 
-### `ckc exploit run`
+Lists the exploits in `~/.config/cookiefarm/exploits/`.
 
-Runs exploit in continuous loop.
+![ckc exploit list](/docs/exploit_list.png)
 
-Flags:
-- `-e, --exploit` (required)
-- `-n, --name`
-- `-d, --detach`
-- `-t, --tick` (default `120`)
-- `-W, --workers_number` (default `5`)
-- `-S, --submit` (direct HTTP submit)
-- `-P, --process_mode` (default using `multi-threading`)
+## `ckc exploit listrun`
 
-![ckc exploit run example](/docs/exploit_run.png)
+Lists running exploits with their PID and name.
 
-### `ckc exploit list`
+## `ckc exploit stop`
 
-Lists local exploit templates in `~/.config/cookiefarm/exploits`.
+| Flag | Description |
+| --- | --- |
+| `-p, --pid` | PID of the exploit to stop (required) |
 
-![ckc exploit list example](/docs/exploit_list.png)
+## `ckc exploit submit`
 
-### `ckc exploit listrun`
+Submits a single flag by hand.
 
-Lists currently running exploits with PID and name.
+| Flag | Description |
+| --- | --- |
+| `-f, --flag` | The flag (required) |
+| `-n, --name` | Service name |
+| `-t, --team` | Team ID |
+| `-m, --message` | Note stored with the flag |
 
-### `ckc exploit stop`
-
-Stops exploit by PID.
-
-Flags:
-- `-p, --pid` (required)
-
-### `ckc exploit submit`
-
-Manual single-flag submit.
-
-Flags:
-- `-f, --flag` (required)
-- `-n, --name`
-- `-t, --team`
-- `-m, --message`
-
-## Quick Examples
+## Examples
 
 ```bash
-# Login
+# Connect and log in
 ckc config edit -H 127.0.0.1 -p 8080 -u team01
-ckc login -u team01 -P SuperSecret
+ckc login -P SuperSecret
 
-# Create template
+# Create, test, run
 ckc exploit create -n web_sqli
-
-# Test exploit
 ckc exploit test -e web_sqli -n CookieService -t 30 -W 10
-
-# Run exploit continuously
-ckc exploit run -e web_sqli -n CookieService -t 60 -W 20
+ckc exploit run  -e web_sqli -n CookieService -t 60 -W 20
 ```

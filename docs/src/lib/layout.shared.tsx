@@ -1,6 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { gitConfig } from './shared';
-import { Nav } from '@/app/(home)/page';
+import { Nav } from '@/components/landing';
 
 type BaseOptionsConfig = {
   customNav?: boolean;

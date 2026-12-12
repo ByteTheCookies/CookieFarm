@@ -1,52 +1,36 @@
 ---
-title: Dashboard Monitoring
-description: How to read CookieFarm dashboard signals during an A/D competition.
+title: Monitoring
+description: What to watch on the dashboard during a game, and what to do when it goes wrong.
 ---
 
-# Dashboard Monitoring
+## Signals
 
-The dashboard is not a full SIEM. It is a fast operational view of flag pipeline health.
-
-## Signals to watch
-
-- continuous growth of `UNSUBMITTED`
-- sudden increase in `DENIED`
-- frequent `response_time = 0`
-- rising duration (`response_time - submit_time`)
-
-## Quick diagnostics
+| Signal | Usually means |
+| --- | --- |
+| `UNSUBMITTED` keeps growing | Flags are not reaching the checker |
+| Sudden jump in `DENIED` | An exploit broke, or a team patched |
+| `response_time = 0` on many flags | The checker is not answering |
+| `response_time - submit_time` rising | The checker is slowing down |
 
 ## Too many `UNSUBMITTED`
 
-Possible causes:
-- checker unreachable
-- wrong submission protocol
-- batch size too large
+Likely causes: checker unreachable, wrong `protocol`, batches too large.
 
-Actions:
-- verify `url_flag_checker`
-- verify `protocol`
-- reduce `max_flag_batch_size`
+1. Check `url_flag_checker`.
+2. Check `protocol`.
+3. Lower `max_flag_batch_size`.
 
 ## Too many `DENIED`
 
-Possible causes:
-- stale exploit logic
-- wrong flag regex
-- target patched
+Likely causes: the exploit no longer works, the flag regex is wrong, the target patched.
 
-Actions:
-- rerun `ckc exploit test`
-- compare exploit output with configured regex
+1. Run `ckc exploit test` again.
+2. Compare the exploit's output with `regex_flag`.
 
 ## No new flags
 
-Possible causes:
-- exploit crashed
-- client CKP connection disconnected
-- target service down
+Likely causes: the exploit crashed, the client lost its CKP connection, the target service is down.
 
-Actions:
-- check exploit process (`ckc exploit listrun`)
-- inspect server/client logs
-- temporary fallback with `-S`
+1. Check the exploit is still running: `ckc exploit listrun`.
+2. Read the server and client logs.
+3. As a stopgap, restart the exploit with `-S` to send flags over HTTP.

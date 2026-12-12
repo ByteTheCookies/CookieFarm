@@ -1,22 +1,15 @@
 ---
 title: API Reference
-description: Main REST endpoints exposed by CookieFarm server.
+description: Where to find the REST API schema of the CookieFarm server.
 ---
 
-# API Reference
+The server serves its own Swagger docs:
 
-## Swagger / OpenAPI
+| | Path |
+| --- | --- |
+| Swagger UI | `/api/v1/swagger` |
+| OpenAPI JSON | `/api/v1/swagger/doc.json` |
 
-CookieFarm now exposes generated Swagger docs directly from server:
+The same schema is rendered in these docs: browse the **Server → REST API** pages in the sidebar.
 
-- Swagger UI: `/api/v1/swagger`
-- OpenAPI JSON: `/api/v1/swagger/doc.json`
-
-In Fumadocs, the same schema is rendered with the OpenAPI API Page integration:
-
-- Docs API page: `/docs/server/openapi`
-
-Generated spec files are versioned in:
-
-- `cookiefarm/server/api/docs/swagger.json`
-- `cookiefarm/server/api/docs/swagger.yaml`
+The spec is generated from the Go handlers and committed in `cookiefarm/server/api/docs/` (`swagger.json`, `swagger.yaml`).

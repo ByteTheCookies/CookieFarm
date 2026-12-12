@@ -1,57 +1,55 @@
 ---
 title: Architecture Overview
-description: Real CookieFarm architecture components, data flow, and practical A/D decisions.
+description: The four parts of CookieFarm and how a flag moves between them.
 ---
 
-# Architecture Overview
-
-CookieFarm is built around 4 core blocks:
+CookieFarm has four parts:
 
 1. `cks` (Go server)
 2. `ckc` (Go client)
 3. Python `cookiefarm` exploiter runtime
 4. web dashboard (React/Vite SPA)
 
-## A/D Operational Flow
+## How a flag moves
 
 1. Write a Python exploit with `@exploit_manager`.
 2. Start it with `ckc exploit run` or `ckc exploit test`.
-3. The client launches the exploit process and parses each JSON line from Python runtime output.
-4. Valid flags are forwarded to server:
-   - CKP over TCP port `7777` (default)
-   - direct HTTP with `-S`
-5. Server persists flags in SQLite.
-6. Server runner sends batches to the external flag checker via configured protocol.
-7. Dashboard displays accepted/denied/error/unsubmitted state.
+3. `ckc` starts the exploit process and parses the JSON lines the runtime writes.
+4. Flags go to the server over CKP (TCP port `7777`, the default) or over HTTP with `-S`.
+5. The server stores them in SQLite.
+6. The submit loop sends them in batches to the game's flag checker, through the configured protocol.
+7. The dashboard shows each flag as `UNSUBMITTED`, `ACCEPTED`, `DENIED` or `ERROR`.
 
-## Components and Responsibilities
+## Components
 
-## `ckc` client
+### `ckc` client
 
 - CLI commands (`config`, `exploit`)
 - local session handling (`~/.config/cookiefarm/session`)
 - exploit process execution with stdout/stderr streaming
 - exploit output parsing and flag forwarding
 
-Key files:
+Source:
+
 - `cookiefarm/client/cmd/*`
 - `cookiefarm/client/internal/exploit/*`
 - `cookiefarm/client/internal/ckp/*`
 - `cookiefarm/client/internal/submitter/*`
 
-## Python exploit runtime
+### Python exploit runtime
 
-- runtime argument parser (`-s -t -W -p -n -x`)
+- argument parser (`-s -t -W -P -n -p -x`)
 - shared config fetch from server (`/api/v1/config`)
 - concurrent execution over target teams
 - structured JSON events (`success`, `failed`, `stats`, `error`)
 
-Key files:
-- `exploiter/python/cookiefarm/exploiter_manager.py`
-- `exploiter/python/cookiefarm/exploit_executor.py`
-- `exploiter/python/cookiefarm/logger.py`
+Source:
 
-## `cks` server
+- `exploiter/python/src/cookiefarm/exploiter_manager.py`
+- `exploiter/python/src/cookiefarm/executors/exploit_executor.py`
+- `exploiter/python/src/cookiefarm/logger.py`
+
+### `cks` server
 
 - REST API (`/api/v1/*`)
 - cookie-based JWT auth
@@ -60,24 +58,26 @@ Key files:
 - periodic submit loop to external checker
 - optional TTL cleanup
 
-Key files:
+Source:
+
 - `cookiefarm/server/api/*`
 - `cookiefarm/server/internal/ckp/*`
 - `cookiefarm/server/internal/core/*`
 - `cookiefarm/server/internal/database/*`
 
-## Dashboard
+### Dashboard
 
 - React/Vite single page application
 - REST API data loading for flags, stats, charts, config, and exploit metadata
 - manual flag submit/delete
 - server/shared configuration page
 
-Key files:
+Source:
+
 - `cookiefarm/server/frontend/src/*`
 - `cookiefarm/server/frontend/src/api/*`
 
-## End-to-End Data Path
+## Data path
 
 ```text
 Python exploit -> ckc parser -> flags channel
@@ -87,9 +87,9 @@ Python exploit -> ckc parser -> flags channel
                         -> status update in DB -> dashboard
 ```
 
-## Practical Competition Decisions
+## In practice
 
-- Keep CKP as default for continuous ingestion.
-- Always run `ckc exploit test` before full run.
-- Keep `tick_time` and `thread_count` conservative; network saturation reduces accepted rate.
-- Track `submit_time` vs `response_time` delta to detect checker slowdown or backlog.
+- Use CKP. Keep `-S` (HTTP) as a fallback for when the CKP link is unstable.
+- Run `ckc exploit test` before every `run`.
+- Start with conservative ticks and workers: a saturated network lowers the accepted rate.
+- Watch the gap between `submit_time` and `response_time` to spot a slow checker or a backlog.
