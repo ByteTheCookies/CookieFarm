@@ -1,39 +1,26 @@
 ---
 title: Client Overview
-description: What `ckc` does and how to use it effectively during an Attack/Defense CTF.
+description: What ckc does and where it keeps its files.
 ---
 
-# Client Overview
+`ckc` is the CLI your team uses during the game. It connects to the server, runs exploits and streams their flags to `cks`.
 
-`ckc` is the operational client for CookieFarm.
+## Typical workflow
 
-It is used to:
+1. Point it at the server with `ckc config edit`, then `ckc login`.
+2. Check each exploit against the NOP team with `ckc exploit test`.
+3. Start it for real with `ckc exploit run`.
+4. Keep the dashboard open and watch `ACCEPTED` vs `DENIED`.
 
-- configure server connection
-- authenticate and store session
-- create/test/run exploits
-- submit flags manually
+## Local files
 
-## Recommended Competition Workflow
+Everything lives in `~/.config/cookiefarm/`:
 
-1. Configure target server with `ckc config edit`, then login with `ckc login`.
-2. Run `ckc exploit test` on NOP team to validate output.
-3. Run `ckc exploit run` with controlled tick/thread values.
-4. Keep dashboard open to monitor accepted/denied trends.
+| File | Contents |
+| --- | --- |
+| `client.yml` | Host, port, username, HTTPS |
+| `shared.yml` | Shared config fetched from the server at login |
+| `session` | Session token |
+| `exploits/` | Exploits created with `ckc exploit create` |
 
-## Local Files
-
-Directory: `~/.config/cookiefarm/`
-
-Main files:
-- `client.yml` (host, port, username, https)
-- `shared.yml` (shared config fetched from server)
-- `session` (token)
-- `exploits/` (templates created by `ckc exploit create`)
-
-## Main Commands
-
-- `ckc config ...`
-- `ckc exploit ...`
-
-For full details: [CLI Reference](/docs/client/cli-reference).
+All commands and flags are in the [CLI Reference](/docs/client/cli-reference).

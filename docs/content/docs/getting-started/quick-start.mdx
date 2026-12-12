@@ -1,32 +1,39 @@
 ---
 title: Quick Start
-description: Fast 5-step setup for CookieFarm in Attack/Defense competitions.
+description: From a running server to your first submitted flag in three steps.
 ---
 
-## Login client [step]
+This page assumes the server is already running and `ckc` is installed. If not, start from [Installation](/docs/getting-started/installation).
+
+## Point the client at the server [step]
 
 ```bash
-ckc config reset # Not required, but recommended for first-time setup
-ckc config edit -H 127.0.0.1 -p 8080 -u team01 # The username is optional and not required
-ckc login -u team01 -P SuperSecret # The username is optional and not required
+ckc config reset                      # optional, starts from a clean config
+ckc config edit -H 127.0.0.1 -p 8080  # server host and port
+ckc login -P SuperSecret              # server password (-u sets a username, optional)
 ```
 
-## Create, test, run exploit [step]
+## Create, test and run an exploit [step]
 
 ```bash
-ckc exploit create -n first
-ckc exploit test -e first -n CookieService -t 30 -W 5
-ckc exploit run -e first -n CookieService -t 60 -W 15
+ckc exploit create -n first                            # writes first.py from the template
+ckc exploit test -e first -n CookieService -t 30 -W 5  # one target (the NOP team)
+ckc exploit run  -e first -n CookieService -t 60 -W 15 # every team, every tick
 ```
 
-Open dashboard: `http://127.0.0.1:8080/dashboard`.
+`-n` is the service name as configured on the server, `-t` the tick in seconds and `-W` the number of workers. See [Running Exploits](/docs/exploits/running) for the full list.
 
-![exploit dashboard](/docs/exploit_dashboard.png)
+Then open the dashboard at `http://127.0.0.1:8080/` to watch flags arrive.
 
-## Edit and list all exploits [step]
+![Exploit runs in the dashboard](/docs/exploit_dashboard.png)
+
+## Check what is running [step]
 
 ```bash
-ckc exploit list
+ckc exploit list     # exploits on disk
+ckc exploit listrun  # running exploits and their PIDs
 ```
 
-![exploit list](/docs/exploit_list.png)
+![Output of ckc exploit list](/docs/exploit_list.png)
+
+Next: write a real exploit in [Creating Exploits](/docs/exploits/creating).

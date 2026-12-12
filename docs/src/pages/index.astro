@@ -1,8 +1,28 @@
 ---
+import { Code } from 'astro:components';
 import Layout from '@/layouts/Layout.astro';
 import { HomePage } from '@/components/home';
+
+const example = `#!/usr/bin/env python3
+import requests
+from cookiefarm import exploit_manager, random_string
+
+@exploit_manager
+def exploit(ip, port, name_service, flag_ids: list):
+    base = f"http://{ip}:{port}"
+    s = requests.Session()
+    s.post(f"{base}/register", timeout=5, json={
+        "username": random_string(10),
+        "password": random_string(16),
+    })
+
+    for note in flag_ids:
+        r = s.get(f"{base}/notes/{note['id']}", timeout=5)
+        print(r.text)  # flags in here are picked up by the regex`;
 ---
 
 <Layout>
-  <HomePage client:load pathname={Astro.url.pathname} params={Astro.params} />
+  <HomePage client:load pathname={Astro.url.pathname} params={Astro.params}>
+    <Code code={example} lang="python" theme="github-dark-default" />
+  </HomePage>
 </Layout>

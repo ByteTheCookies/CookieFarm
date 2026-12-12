@@ -1,39 +1,35 @@
 ---
 title: Server Overview
-description: Role of the `cks` server in CookieFarm and exposed runtime services.
+description: What the cks server does and how its parts fit together.
 ---
 
-# Server Overview
+`cks` is the central piece of CookieFarm. One instance per team usually covers the whole game. It:
 
-`cks` is the central coordinator in CookieFarm.
+- authenticates clients and dashboard users
+- receives flags over CKP (TCP) and the REST API
+- stores flags in SQLite
+- submits them to the game's flag checker on a fixed interval
+- serves the React dashboard
 
-Main responsibilities:
+## Source layout
 
-- client/dashboard authentication
-- flag ingestion through CKP and API
-- SQLite persistence
-- periodic submission to external checker
-- React/Vite dashboard serving
-
-## Main components
-
-- `api/` REST routes, auth, Swagger, and frontend fallback
-- `internal/ckp/` TCP flag ingestion and config broadcast
-- `internal/core/` submit loop and TTL loop
-- `internal/database/` store + SQLC queries + collector
-- `frontend/` React/Vite dashboard
+| Path | Contents |
+| --- | --- |
+| `api/` | REST routes, auth, Swagger and the frontend fallback |
+| `internal/ckp/` | TCP flag ingestion and config broadcast |
+| `internal/core/` | Submit loop and TTL loop |
+| `internal/database/` | Store, SQLC queries and the flag collector |
+| `frontend/` | React/Vite dashboard |
 
 ## Configuration modes
 
-- `CONFIG_FILE=true`: boot from `config.yml`
-- `CONFIG_FILE=false`: configure through dashboard (`/api/v1/config`)
+The `CONFIG_FILE` environment variable decides where the game config comes from:
+
+- **Path to a file** (for example `config.yml`): `cks` loads it at boot and starts submitting right away.
+- **Empty**: `cks` waits for the config to be set from the dashboard or `POST /api/v1/config`.
+
+If the file is missing or invalid, `cks` logs a warning and falls back to the dashboard config. See [Server Configuration](/docs/server/configuration) for every field.
 
 ## Persistence
 
-SQLite DB with `flags` table.
-
-`flag_code` is primary key; duplicate inserts are ignored.
-
-## Deployment scope
-
-Usually one server instance per team (unless you maintain a custom HA setup), centralizing submission and flag state.
+Flags live in a single SQLite table, `flags`. `flag_code` is the primary key, so a flag submitted twice is stored once.

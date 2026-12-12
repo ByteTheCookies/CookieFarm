@@ -1,15 +1,13 @@
 ---
-title: Communication Protocol Guide
-description: Build CookieFarm protocol plugins to submit flags to the Flag Checker service, parse JSON responses, and handle errors reliably.
+title: Protocol Development
+description: Write a Go plugin that submits flags to your game's flag checker.
 ---
 
-## File Location and Starter Template
+Every A/D game has its own flag checker API. CookieFarm talks to it through a protocol plugin: a Go file that exports one `Submit` function, compiled to a `.so`. `cc_http` and `faust` ship with CookieFarm; write your own when the game uses something else.
 
-Create your protocol file in:
+## Starter template
 
-`pkg/protocols`
-
-Use this starter:
+Create the file in `pkg/protocols/`:
 
 ```go title="protocol.go"
 //go:build ignore
@@ -27,11 +25,9 @@ func Submit(host string, teamToken string, flags []string) ([]models.ResponsePro
 }
 ```
 
-> **Note:** The return type should be `[]models.ResponseProtocol`.
+<Callout>`Submit` must return `[]models.ResponseProtocol`.</Callout>
 
----
-
-## Response Model
+## Response model
 
 The checker response should map to:
 
@@ -43,9 +39,7 @@ type ResponseProtocol struct {
 }
 ```
 
----
-
-## Expected JSON Response
+## Expected JSON response
 
 The Flag Checker returns a JSON array, one object per submitted flag:
 
@@ -61,14 +55,14 @@ The Flag Checker returns a JSON array, one object per submitted flag:
 
 ### `status` values
 
-- `ACCEPTED` — valid flag accepted
-- `DENIED` — invalid/duplicate/not accepted
-- `RESUBMIT` — temporary issue, retry later
-- `ERROR` — internal/generic processing error
+| Status | Meaning |
+| --- | --- |
+| `ACCEPTED` | Valid flag, points scored |
+| `DENIED` | Invalid, duplicate, expired or own flag |
+| `RESUBMIT` | Temporary issue, retry later |
+| `ERROR` | Checker-side error |
 
----
-
-## Submit Function Contract
+## The `Submit` function
 
 ```go
 func Submit(host string, token string, flags []string) ([]models.ResponseProtocol, error)
@@ -85,9 +79,7 @@ func Submit(host string, token string, flags []string) ([]models.ResponseProtoco
 - `[]models.ResponseProtocol`: parsed checker result per flag
 - `error`: request/response/parsing error
 
----
-
-## Example Implementations
+## Examples
 
 ```go tab="cc_http" title="cc_http.go"
 //go:build ignore
@@ -284,9 +276,7 @@ func Submit(url string, teamToken string, flags []string) ([]protocols.ResponseP
 }
 ```
 
----
-
-## Build as a Go Plugin
+## Build the plugin
 
 Compile your protocol into a `.so` plugin:
 
@@ -294,30 +284,14 @@ Compile your protocol into a `.so` plugin:
 go build -buildmode=plugin -o <name>.so <name>.go
 ```
 
-- `-buildmode=plugin`: builds a runtime-loadable plugin
-- `<name>.so`: output plugin
-- `<name>.go`: source file
+The server loads `pkg/protocols/<protocol>.so`, where `<protocol>` is the `server.protocol` value in [`config.yml`](/docs/server/configuration). So `protocol: "cc_http"` loads `pkg/protocols/cc_http.so`.
 
----
+## Error handling
 
-## Error Handling Checklist
+Return `nil, err` when:
 
-Your implementation should handle:
+- the checker is unreachable or times out
+- the response body is malformed
+- the JSON does not unmarshal
 
-- network failures (checker unreachable/timeouts)
-- invalid or malformed response bodies
-- JSON unmarshal errors
-
-On failure, return:
-
-- `nil` response
-- non-nil `error`
-
----
-
-## Final Notes
-
-- Ensure the Flag Checker is reachable at the configured `host`.
-- Always send a valid team token.
-- Keep response parsing strict to avoid silent failures.
-- Prefer clear wrapped errors (`fmt.Errorf("...: %w", err)`) for easier debugging.
+Wrap errors with context (`fmt.Errorf("submit: %w", err)`): they end up in the server log. Parse strictly. A response you silently ignore leaves flags stuck in `UNSUBMITTED`.

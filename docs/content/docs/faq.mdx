@@ -1,35 +1,23 @@
 ---
 title: FAQ
-description: Essential FAQ for operating CookieFarm in Attack/Defense competitions.
+description: Quick answers to the problems that come up during a game.
 ---
-
-# FAQ
 
 ## `ckc` says shared config changed
 
-Run login again:
+The server config changed since you logged in. Log in again to fetch it:
 
 ```bash
-ckc config edit -H <host> -p <port> -u <user>
-ckc login -u <user> -P <password>
+ckc login -P <password>
 ```
 
 ## Flags remain `UNSUBMITTED`
 
-Check:
-- `url_flag_checker`
-- `protocol`
-- checker reachability
-- backlog and batch size
+The server is not getting through to the checker. Check `url_flag_checker`, `protocol`, that the checker is reachable, and lower `max_flag_batch_size` if the backlog is large. More in [Monitoring](/docs/dashboard/monitoring).
 
 ## Sudden increase in `DENIED`
 
-Typical causes:
-- exploit logic is stale
-- wrong flag regex
-- target got patched
-
-Quick retest:
+Usually the exploit stopped working, the flag regex is wrong, or the targets patched. Run it against the NOP team:
 
 ```bash
 ckc exploit test -e <exploit> -n <service>
@@ -37,7 +25,7 @@ ckc exploit test -e <exploit> -n <service>
 
 ## CKP unstable during `exploit run`
 
-Use temporary fallback:
+Send flags over HTTP until it is fixed:
 
 ```bash
 ckc exploit run -e <exploit> -n <service> -S
@@ -45,14 +33,9 @@ ckc exploit run -e <exploit> -n <service> -S
 
 ## Where are client files stored?
 
-`~/.config/cookiefarm/`
+In `~/.config/cookiefarm/`: `client.yml`, `shared.yml`, `session` and `exploits/`. See [Client Overview](/docs/client/overview#local-files).
 
-- `client.yml`
-- `shared.yml`
-- `session`
-- `exploits/`
-
-## How to stop a running exploit?
+## How do I stop a running exploit?
 
 ```bash
 ckc exploit listrun

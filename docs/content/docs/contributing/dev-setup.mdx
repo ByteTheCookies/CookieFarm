@@ -1,21 +1,17 @@
 ---
-title: Dev setup
-description: Local development setup for CookieFarm (Go + Python + Bun).
+title: Dev Setup
+description: Build and run every part of CookieFarm locally.
 ---
-
-# Development setup — CookieFarm
-
-This page defines the recommended local development setup for CookieFarm.
 
 ## Required versions
 
-- Go `1.26+`
-- Python `3.14+`
+- Go `1.27+`
+- Python `3.12+`
 - Bun (latest stable)
 - Docker + Docker Compose
 - Git
 
-## Verify toolchain
+## Check the toolchain
 
 ```bash
 git --version
@@ -26,7 +22,7 @@ docker --version
 docker compose version
 ```
 
-## Clone repository
+## Clone
 
 ```bash
 git clone https://github.com/ByteTheCookies/CookieFarm.git
@@ -42,7 +38,7 @@ go build ./...
 go test ./... -v
 ```
 
-Run server locally:
+Run it:
 
 ```bash
 go run .
@@ -67,13 +63,13 @@ pip install --upgrade pip
 pip install -e .
 ```
 
-Optional tests:
+Tests:
 
 ```bash
 pytest -q
 ```
 
-## Docs (Bun only)
+## Docs
 
 ```bash
 cd docs
@@ -81,21 +77,21 @@ bun install
 bun run dev
 ```
 
-Type check/build:
+Type check and build:
 
 ```bash
 bun run types:check
 bun run build
 ```
 
-## Run full stack with Docker
+## Full stack with Docker
 
 ```bash
 cd cookiefarm
-docker compose up -d --build
+docker compose -f compose.build.yml up -d --build
 ```
 
-Quick API check:
+Check the API is up:
 
 ```bash
 curl -i --max-time 5 http://127.0.0.1:8080/api/v1/
@@ -103,6 +99,4 @@ curl -i --max-time 5 http://127.0.0.1:8080/api/v1/
 
 ## Notes
 
-- Use Bun for docs/frontend package management and scripts.
-- Use Bun as the only JavaScript package manager/runtime in this project workflow.
-- Keep local environment aligned with the versions above before opening PRs.
+Use Bun for every JavaScript package and script (docs and frontend), not npm or pnpm.

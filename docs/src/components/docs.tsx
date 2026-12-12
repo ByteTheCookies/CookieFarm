@@ -92,12 +92,12 @@ export interface OpenAPIDocsProps extends LayoutProps {
 }
 
 /** The React island of OpenAPI pages */
-export function OpenAPIDocs({ title, description, props, ...rest }: OpenAPIDocsProps) {
+export function OpenAPIDocs({ title, description: _, props, ...rest }: OpenAPIDocsProps) {
   return (
     <Layout {...rest}>
       <DocsPage full>
         <DocsTitle>{title}</DocsTitle>
-        <DocsDescription className="mb-0">{description}</DocsDescription>
+        {/* APIPage renders the operation description itself */}
         <DocsBody>
           <APIPage {...props} />
         </DocsBody>

@@ -1,107 +1,75 @@
 ---
 title: Flag Pipeline
-description: Real CookieFarm flag pipeline from exploit capture to checker submission and dashboard state.
+description: The path of a flag from exploit output to the checker and the dashboard, as implemented.
 ---
-
-# Flag Pipeline
-
-This page describes the real flag path implemented in CookieFarm code.
 
 ## 1. Flag production (Python runtime)
 
-Python exploits print JSON to stdout. A valid capture event uses `status: "success"` and includes at least:
+The exploit prints flags. The runtime extracts them with `regex_flag` and writes one JSON line per flag to stdout, with `status: "success"` and at least:
 
 - `flag_code`
 - `team_id`
 - `port_service`
 - `name_service`
 
-Output format is defined in `exploiter/python/cookiefarm/logger.py`.
+Output format is defined in `exploiter/python/src/cookiefarm/logger.py`.
 
 ## 2. Client parsing (`ckc`)
 
 `ckc` reads stdout/stderr, parses JSON, and maps successful events into `database.Flag`.
 
-Main rules:
-- `success` -> queued to submit channel
-- `failed`, `error`, `fatal`, `info`, `debug` -> logged, not submitted
-- `stats` -> logged as round summary
+| Status | Handling |
+| --- | --- |
+| `success` | Queued for sending |
+| `failed`, `error`, `fatal`, `info`, `debug` | Logged, not sent |
+| `stats` | Logged as the round summary |
 
 Files: `cookiefarm/client/internal/exploit/parse.go`, `run.go`.
 
 ## 3. Server ingestion
 
-Two modes:
-
-1. CKP TCP (default): `ckc exploit run`
-2. Direct HTTP: `ckc exploit run -S`
-
-CKP sends compact binary flag frames to TCP port `7777`.
+- **CKP** (default, `ckc exploit run`): compact binary frames over TCP port `7777`.
+- **HTTP** (`ckc exploit run -S`): the REST API.
 
 Server files: `server/internal/ckp/handler.go`, `server/internal/ckp/ckp.go`, `server/api/handler_api.go`.
 
 ## 4. Buffering and persistence
 
-Server uses `FlagCollector`:
+Incoming flags go through `FlagCollector`, which writes to the SQLite `flags` table when 100 flags are buffered or every 10 seconds, whichever comes first.
 
-- flush on size threshold (`maxBufferSize=100`)
-- periodic flush (`flushInterval=10s`)
-- writes to SQLite `flags` table (`INSERT OR IGNORE`)
-
-This prevents duplicate inserts for the same flag (`flag_code` is PK).
+Writes use `INSERT OR IGNORE` and `flag_code` is the primary key, so the same flag is never stored twice.
 
 ## 5. Submission to flag checker
 
-Periodic server loop (`StartFlagProcessingLoop`):
+Every `submit_flag_checker_time` seconds, `StartFlagProcessingLoop`:
 
-- fetches `unsubmitted` flags
-- submits batch using configured protocol (`pkg/protocols`)
-- updates DB status (`accepted/denied/error`)
-
-Relevant config:
-- `server.submit_flag_checker_time`
-- `server.max_flag_batch_size`
-- `server.protocol`
+1. loads up to `max_flag_batch_size` `UNSUBMITTED` flags
+2. submits them through the `protocol` plugin (`pkg/protocols`)
+3. stores the returned status
 
 ## 6. Dashboard rendering
 
-Dashboard reads from DB:
+The dashboard reads the `flags` table through the API: status, `submit_time`, `response_time` and the duration between them.
 
-- paginated flag table
-- mapped state (`UNSUBMITTED/ACCEPTED/DENIED/ERROR`)
-- timing fields (`submit_time`, `response_time`, duration)
+## Flag states
 
-## State meanings for A/D
+| State | Code | Meaning |
+| --- | --- | --- |
+| `UNSUBMITTED` | `0` | Stored, not sent to the checker yet |
+| `ACCEPTED` | `1` | Valid flag |
+| `DENIED` | `2` | Rejected by the checker |
+| `ERROR` | `3` | Submit or checker error |
 
-- `UNSUBMITTED` (`0`): queued, not processed by checker yet
-- `ACCEPTED` (`1`): valid flag
-- `DENIED` (`2`): rejected flag
-- `ERROR` (`3`): submit/check error
+## Failure modes
 
-## Practical Failure Modes
+### The exploit runs but no flags are queued
 
-## Exploit outputs non-JSON lines
+The output does not match `regex_flag`, or something writes to stdout outside the exploit function and breaks the JSON stream. Check the regex in `ckc config show` against what the exploit prints in test mode.
 
-Symptom: no flags get queued.
+### The CKP link is unstable
 
-Action:
-- always use helper `log_status` in Python runtime
-- verify shared `regex_flag` config
+Retries, reconnects, throughput drops. Check that TCP port `7777` is reachable and the server's CKP listener is up. Switch to `-S` while you fix it.
 
-## Unstable CKP link
+### The checker is slow or down
 
-Symptom: send retries, reconnects, or throughput drop.
-
-Action:
-- verify TCP reachability to port `7777`
-- verify server CKP listener is running
-- use temporary `-S` fallback during incident response
-
-## Checker slow or unavailable
-
-Symptom: large `UNSUBMITTED` backlog, `response_time` remains zero.
-
-Action:
-- reduce exploit threads
-- lower batch size
-- verify checker endpoint and protocol
+`UNSUBMITTED` piles up and `response_time` stays at zero. Check `url_flag_checker` and `protocol`, lower `max_flag_batch_size`, and reduce workers.
