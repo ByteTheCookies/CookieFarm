@@ -64,13 +64,3 @@ docs-start: sync-deps
 docs-types-check:
     @echo -e "{{ CYAN }}[*] Running bun run types:check...{{ RESET }}"
     @bun run "types:check"
-
-[group('docs')]
-docs-postinstall:
-    @echo -e "{{ CYAN }}[*] Running bun run postinstall...{{ RESET }}"
-    @bun run postinstall
-
-[group('docs')]
-docs-lint: sync-deps
-    @echo -e "{{ CYAN }}[*] Running bun run lint...{{ RESET }}"
-    @bun run lint

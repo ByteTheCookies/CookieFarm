@@ -1,0 +1,8 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { HomePage } from '@/components/home';
+---
+
+<Layout>
+  <HomePage client:load pathname={Astro.url.pathname} params={Astro.params} />
+</Layout>

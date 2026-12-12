@@ -2,7 +2,6 @@
 // ─── Carousel Data ───────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const carouselSlides = [
@@ -94,7 +93,7 @@ export function Carousel() {
             key={slide.id}
             className={`absolute inset-0 transition-all duration-700 ease-out ${slideClassNameByIndex(index)}`}
           >
-            <Image src={slide.image} alt={slide.title} fill className="object-cover" priority={index === 0} />
+            <img src={slide.image} alt={slide.title} className="absolute inset-0 size-full object-cover" loading={index === 0 ? "eager" : "lazy"} />
             {/* Gradient overlay */}
             <div className="absolute inset-0 bg-linear-to-t from-(--surface) via-transparent to-transparent" />
 
