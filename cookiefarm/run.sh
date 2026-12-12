@@ -20,7 +20,8 @@ CMD="/app/bin/cks"
 ARGS="-P ${PASSWORD}"
 ARGS="$ARGS -p ${PORT}"
 
-if [ -n "$CONFIG_FILE" ]; then
+# "false" was written by older install.sh versions and means "no config file"
+if [ -n "$CONFIG_FILE" ] && [ "$CONFIG_FILE" != "false" ]; then
     ARGS="$ARGS -c ${CONFIG_FILE}"
 fi
 
