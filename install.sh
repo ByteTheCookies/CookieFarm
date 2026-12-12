@@ -346,7 +346,7 @@ gum_ask_basic() {
             CONFIG_FILE="config.yml"
         fi
     else
-        CONFIG_FILE="false"
+        CONFIG_FILE=""  # empty = configure from the dashboard
     fi
 
     if gum_confirm "Enable DEBUG mode?"; then
@@ -372,7 +372,7 @@ gum_ask_config() {
     fi
     CFG_FILE="$dest"
 
-    [[ "${CONFIG_FILE}" != "false" ]] || return 0
+    [[ -n "${CONFIG_FILE}" ]] || return 0
 
     gum_section "  CONFIGURATION FILE  "
 
