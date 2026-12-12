@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import type { BlockFeedback, PageFeedback } from '@/components/feedback/schema';
 
 let resend: Resend | undefined;
 
@@ -23,10 +24,30 @@ function escapeHtml(s: string): string {
 
 const email_list = ['akiidjk@bytethecookies.org', 'suga@bytethecookies.org', 'giovanni@bytethecookies.org'];
 
-export async function sendEmail(feedback: { url: string; opinion: string; message: string }) {
-  const url = escapeHtml(feedback.url);
-  const opinion = escapeHtml(feedback.opinion);
-  const message = escapeHtml(feedback.message);
+export async function sendEmail(feedback: PageFeedback | BlockFeedback) {
+  const isBlock = 'blockId' in feedback;
+  const fields: [string, string][] = isBlock
+    ? [
+        ['URL', feedback.url],
+        ['Block', feedback.blockId],
+        ['Selected text', feedback.blockBody],
+        ['Message', feedback.message],
+      ]
+    : [
+        ['URL', feedback.url],
+        ['Opinion', feedback.opinion],
+        ['Message', feedback.message],
+      ];
+
+  const rows = fields
+    .map(
+      ([label, value]) => `
+                <tr>
+                  <td style="padding:10px 12px;border:1px solid #e5e7eb;background:#f9fafb;width:120px;vertical-align:top;"><strong>${label}</strong></td>
+                  <td style="padding:10px 12px;border:1px solid #e5e7eb;word-break:break-word;white-space:pre-wrap;">${escapeHtml(value)}</td>
+                </tr>`,
+    )
+    .join('');
 
   const html = `
     <html>
@@ -39,25 +60,13 @@ export async function sendEmail(feedback: { url: string; opinion: string; messag
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
           <tr>
             <td style="padding:20px 24px;background:#111827;color:#ffffff;">
-              <h1 style="margin:0;font-size:20px;line-height:1.4;">New Feedback Received</h1>
+              <h1 style="margin:0;font-size:20px;line-height:1.4;">New ${isBlock ? 'Block ' : ''}Feedback Received</h1>
             </td>
           </tr>
           <tr>
             <td style="padding:24px;">
               <p style="margin:0 0 16px 0;font-size:14px;color:#4b5563;">A new piece of feedback was submitted on CookieFarm Docs.</p>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">
-                <tr>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;background:#f9fafb;width:120px;"><strong>URL</strong></td>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;word-break:break-word;">${url}</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;background:#f9fafb;"><strong>Opinion</strong></td>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;text-transform:capitalize;">${opinion}</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;background:#f9fafb;vertical-align:top;"><strong>Message</strong></td>
-                  <td style="padding:10px 12px;border:1px solid #e5e7eb;white-space:pre-wrap;">${message}</td>
-                </tr>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;">${rows}
               </table>
             </td>
           </tr>
@@ -69,7 +78,7 @@ export async function sendEmail(feedback: { url: string; opinion: string; messag
   const { error } = await getResend().emails.send({
     from: 'CookieFarm Docs <cookiefarm@bytethecookies.org>',
     to: email_list,
-    subject: `Feedback Received - ${opinion}`,
+    subject: isBlock ? 'Block Feedback Received' : `Feedback Received - ${escapeHtml(feedback.opinion)}`,
     html,
   });
 

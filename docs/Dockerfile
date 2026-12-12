@@ -23,6 +23,8 @@ ENV NODE_ENV=production HOST=0.0.0.0 PORT=8882
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/dist ./dist
+# the MCP route builds the source, OpenAPI pages included, at runtime
+COPY --from=builder /cookiefarm/server/api/docs/swagger.json /cookiefarm/server/api/docs/swagger.json
 USER bun
 EXPOSE 8882
 CMD ["bun", "./dist/server/entry.mjs"]

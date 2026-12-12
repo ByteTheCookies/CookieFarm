@@ -12,9 +12,20 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import type { OpenAPIPageProps } from 'fumadocs-openapi/ui';
 import { Provider, type ProviderProps } from '@/components/provider';
-import { Feedback } from '@/components/feedback/client';
+import { Feedback, FeedbackText } from '@/components/feedback/client';
+import type { ActionResponse } from '@/components/feedback/schema';
 import { APIPage } from '@/components/api-page';
 import { baseOptions } from '@/lib/layout.shared';
+
+// JSON content type: cross-site requests need a CORS preflight, Astro's form origin check doesn't apply
+async function sendFeedback(feedback: object): Promise<ActionResponse> {
+  const res = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(feedback),
+  });
+  return res.json();
+}
 
 interface LayoutProps extends ProviderProps {
   tree: SerializedPageTree;
@@ -66,19 +77,9 @@ export function Docs({
           <MarkdownCopyButton markdownUrl={markdownUrl} />
           <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl} />
         </div>
-        {children}
+        <FeedbackText onSendAction={sendFeedback}>{children}</FeedbackText>
         <div className="mt-12 flex justify-end">{lastModified && <PageLastUpdate date={lastModified} />}</div>
-        <Feedback
-          onSendAction={async (feedback) => {
-            // JSON content type: cross-site requests need a CORS preflight, Astro's form origin check doesn't apply
-            const res = await fetch('/api/feedback', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(feedback),
-            });
-            return res.json();
-          }}
-        />
+        <Feedback onSendAction={sendFeedback} />
       </DocsPage>
     </Layout>
   );
