@@ -23,7 +23,6 @@
     "@radix-ui/react-collapsible": "^1.2.1",
     "astro": "^7.5.1",
     "class-variance-authority": "^0.7.1",
-    "framer-motion": "^12.43.0",
     "fumadocs-core": "^16.20.4",
     "fumadocs-openapi": "^12.6.14",
     "fumadocs-ui": "^16.20.4",

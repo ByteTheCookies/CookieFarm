@@ -1,32 +1,30 @@
 ---
 title: Overview
-description: Practical CookieFarm documentation for Attack/Defense CTF operations.
+description: CookieFarm is an exploit farm for Attack/Defense CTFs.
 ---
 
-# CookieFarm
+<img src="/logo_cookiecow.png" alt="CookieFarm logo" class="w-1/2 mx-auto mb-4" />
 
-<img src="/logo_cookiecow.png" alt="CookieFarm overview" class="w-1/2 mx-auto mb-4" />
+CookieFarm runs your exploits against every team, every tick, and submits the flags for you. It has three parts:
 
-CookieFarm is an A/D framework focused on operations:
+- **Exploits**: Python functions built on the `cookiefarm` library.
+- **`ckc`**: the client CLI that runs exploits and streams flags to the server.
+- **`cks`**: the server that stores flags, submits them to the checker and serves the dashboard.
 
-- write Python exploits
-- run them with `ckc`
-- centralize submission and monitoring with `cks`
+![CookieFarm dashboard](/docs/dashboard.png)
 
-![CookieFarm overview](/docs/dashboard.png)
+## Where to start
 
-## Main sections
+<Cards>
+  <Card title="Quick Start" href="/docs/getting-started/quick-start" description="First flag in three steps." />
+  <Card title="Creating Exploits" href="/docs/exploits/creating" description="The exploit function contract and template." />
+  <Card title="Server Configuration" href="/docs/server/configuration" description="Every field in config.yml and .env." />
+  <Card title="CLI Reference" href="/docs/client/cli-reference" description="All ckc commands and flags." />
+</Cards>
 
-- [Getting Started](/docs/getting-started/quick-start)
-- [Client](/docs/client/overview)
-- [Exploits](/docs/exploits/overview)
-- [Server](/docs/server/overview)
-- [Dashboard](/docs/dashboard/overview)
-- [Architecture](/docs/architecture/overview)
+## During a game
 
-## Recommended competition usage
-
-1. prepare server/shared config before kickoff
-2. validate each exploit with `ckc exploit test`
-3. switch to `ckc exploit run` with gradual tuning
-4. monitor dashboard and react quickly to deny/error spikes
+1. Set up the server and shared config before the game starts.
+2. Check every exploit with `ckc exploit test`.
+3. Switch to `ckc exploit run` and raise workers gradually.
+4. Watch the dashboard and react to spikes in `DENIED` or `ERROR`.

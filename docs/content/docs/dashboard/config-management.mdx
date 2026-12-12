@@ -1,51 +1,25 @@
 ---
 title: Config & Manual Operations
-description: Manual operations currently available in the CookieFarm dashboard.
+description: Edit the game config and submit or delete single flags from the dashboard.
 ---
 
-# Config & Manual Operations
+## Edit the config
 
-The current dashboard focuses on operational visibility and configuration, and does not yet provide advanced exploit lifecycle features (like upload or versioning).
+The **Config** page (`/config`) edits both parts of the [server configuration](/docs/server/configuration):
 
-This page documents the manual operations available in the new React SPA.
+- `server`: `team_token`, `protocol`, `tick_time`, `flag_ttl`, …
+- `shared`: `services`, `regex_flag`, `format_ip_teams`, …
 
-## 1. Live configuration
+**Save** calls `POST /api/v1/config`. The server restarts its submit and TTL loops with the new values and pushes the shared part to every connected client over CKP.
 
-From the dedicated **Config page** (`/config`) you can update:
+## Submit a flag by hand
 
-- server parameters (`team_token`, `protocol`, `tick_time`, `flag_ttl`, ...)
-- shared client config (`services`, `regex_flag`, `format_ip_teams`, ...)
+On the **Dashboard** (`/`), paste the flag in the **Manual Flag** field and click **Submit** (`POST /api/v1/submit-flag`).
 
-Save behavior:
-- endpoint: `POST /api/v1/config`
-- effect: server runner loops restart with the new config, and connected clients receive updates through CKP.
+Useful to retry a single flag, or to check that the checker is reachable.
 
-## 2. Manual flag submit
+## Delete a flag
 
-From the main **Dashboard** view (`/`):
+In the same field, paste the flag code and click **Delete** (`DELETE /api/v1/delete-flag?flag=<flag_code>`).
 
-- enter a flag in the "Manual Flag" input
-- click `Submit`
-- endpoint: `POST /api/v1/submit-flag`
-
-Use cases:
-- quick retry for a high-value flag
-- checker connectivity validation
-
-## 3. Manual flag delete
-
-From the main **Dashboard** view (`/`):
-
-- enter the specific flag code in the same input field
-- click `Delete`
-- endpoint: `DELETE /api/v1/delete-flag?flag=<flag_code>`
-
-Use case:
-- cleanup of invalid test flags
-
-## 4. Reload and auto-reload
-
-- manual table/pagination reload via the `Reload` buttons on the Dashboard and Flags views
-- auto-reload intervals: 5s / 10s / 1m / 2m (configurable on both Dashboard and Flags pages)
-
-Competition tip: keep 10s as the default auto-refresh interval to avoid unnecessary request load while maintaining adequately fresh data.
+Useful to clean up flags you submitted while testing.

@@ -1,637 +1,345 @@
-import {
-  Terminal,
-  Zap,
-  Code2,
-  Flag,
-  LayoutDashboard,
-  Users,
-  ArrowRight,
-  Server,
-} from "lucide-react";
-import { motion, useInView } from "framer-motion";
-
+import { useState, type ReactNode } from 'react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import { SiGithub } from '@icons-pack/react-simple-icons';
-import { Carousel } from "@/components/carousel";
-import { useRef } from "react";
-import { MotionSection } from "@/components/motionwrapper";
 
+const repoUrl = 'https://github.com/ByteTheCookies/CookieFarm';
 
-// ─── Animation Variants ──────────────────────────────────────────────────────
-
-const fadeInUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0 },
-};
-
-const fadeIn = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1 },
-};
-
-const scaleIn = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { opacity: 1, scale: 1 },
-};
-
-const slideInLeft = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0 },
-};
-
-const slideInRight = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0 },
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const staggerItem = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-
-
-
-
-// ─── Nav ────────────────────────────────────────────────────────────────────
+// ─── Nav ──────────────────────────────────────────────────────────────────────
 
 export function Nav() {
   return (
-    <motion.header
-      className="sticky top-0 z-50 border-b border-(--surface-border) bg-background/80 backdrop-blur-sm"
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <header className="sticky top-0 z-50 border-b border-(--surface-border) bg-background/90 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        {/* Logo */}
-        <a href="/" className="flex items-center gap-2">
-          <motion.span
-            className="font-mono text-base font-bold text-(--green)"
-            whileHover={{ scale: 1.05 }}
-            transition={{ type: "spring", stiffness: 400, damping: 10 }}
-          >
-            CookieFarm
-          </motion.span>
+        <a href="/" className="font-mono text-[15px] font-bold tracking-tight text-(--green)">
+          CookieFarm
         </a>
-
-        {/* Nav links */}
-        <nav className="flex items-center gap-6">
-          <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 400, damping: 10 }}>
-            <a
-              href="/docs"
-              className="font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Docs
-            </a>
-          </motion.div>
-          <motion.div whileHover={{ y: -2 }} transition={{ type: "spring", stiffness: 400, damping: 10 }}>
-            <a
-              href="https://github.com/ByteTheCookies/CookieFarm"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <SiGithub size={14} />
-              GitHub
-            </a>
-          </motion.div>
+        <nav className="flex items-center gap-6 text-sm text-muted-foreground">
+          <a href="/docs" className="transition-colors hover:text-foreground">
+            Docs
+          </a>
+          <a href="/docs/server/api-reference" className="hidden transition-colors hover:text-foreground sm:inline">
+            API
+          </a>
+          <a
+            href={repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 transition-colors hover:text-foreground"
+          >
+            <SiGithub size={14} />
+            GitHub
+          </a>
         </nav>
       </div>
-    </motion.header>
+    </header>
   );
 }
 
+// ─── Hero ─────────────────────────────────────────────────────────────────────
 
+const installCommands = [
+  { label: 'server', command: 'bash -c "$(curl -sSL cookiefarm.bytethecookies.org/install.sh)"' },
+  { label: 'client', command: 'pip install cookiefarm' },
+];
 
-// ─── Hero ────────────────────────────────────────────────────────────────────
+function Install() {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  return (
+    <div className="divide-y divide-(--surface-border) rounded-lg border border-(--surface-border) bg-(--surface) font-mono text-[13px]">
+      {installCommands.map(({ label, command }) => (
+        <div key={label} className="flex items-center gap-3 py-2.5 ps-4 pe-2">
+          <span className="w-12 shrink-0 text-muted-foreground">{label}</span>
+          <code className="min-w-0 flex-1 truncate text-foreground" title={command}>
+            {command}
+          </code>
+          <button
+            type="button"
+            aria-label={`Copy ${label} install command`}
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-(--surface-raised) hover:text-foreground"
+            onClick={() => {
+              void navigator.clipboard.writeText(command);
+              setCopied(label);
+              setTimeout(() => setCopied(null), 1500);
+            }}
+          >
+            {copied === label ? <Check size={14} /> : <Copy size={14} />}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const screens = [
+  { id: 'dashboard', label: 'Dashboard', image: '/carousel/dashboard.png' },
+  { id: 'flags', label: 'Flags', image: '/carousel/flags.png' },
+  { id: 'charts', label: 'Charts', image: '/carousel/charts.png' },
+  { id: 'config', label: 'Config', image: '/carousel/config.png' },
+];
+
+function Screens() {
+  const [active, setActive] = useState(screens[0].id);
+
+  return (
+    <figure>
+      <div className="mb-3 flex gap-1" role="tablist" aria-label="Dashboard views">
+        {screens.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="tab"
+            aria-selected={active === s.id}
+            onClick={() => setActive(s.id)}
+            className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-(--surface-raised) aria-selected:text-foreground"
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="relative aspect-video overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface)">
+        {screens.map((s, i) => (
+          <img
+            key={s.id}
+            src={s.image}
+            alt={`CookieFarm dashboard, ${s.label} view`}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            className="absolute inset-0 size-full object-cover object-top"
+            hidden={active !== s.id}
+          />
+        ))}
+      </div>
+      <figcaption className="mt-3 text-sm text-muted-foreground">
+        The dashboard ships with the server: flag status, charts, live config and uploaded exploits.
+      </figcaption>
+    </figure>
+  );
+}
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-20 pt-24 md:pt-32">
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={staggerContainer}
-      >
-        <motion.div
-          variants={fadeInUp}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-(--green)/30 bg-(--green)/5 px-3 py-1"
-        >
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-(--green)" />
-          <span className="font-mono text-xs text-(--green)">
-            Attack / Defense CTF Framework
-          </span>
-        </motion.div>
+    <section className="mx-auto max-w-6xl px-6 pt-20 pb-16 md:pt-28">
+      <p className="mb-5 font-mono text-sm text-(--green)">Exploit farm for Attack/Defense CTFs</p>
+      <h1 className="mb-6 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight text-balance md:text-6xl">
+        Run every exploit against every team, every tick.
+      </h1>
+      <p className="mb-10 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
+        You write one Python function per service. CookieFarm runs it against the whole game, collects the flags and
+        submits them to the checker in batches, while you move on to the next service.
+      </p>
 
-        <motion.h1
-          variants={fadeInUp}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-6 max-w-3xl text-balance text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl"
-        >
-          The exploit farm that stays{" "}
-          <span className="text-(--green)">out of your way.</span>
-        </motion.h1>
-
-        <motion.p
-          variants={fadeInUp}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-10 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground"
-        >
-          CookieFarm is an A/D CTF framework with a Go server, Python client SDK,
-          and zero-config flag submission. Write the exploit. We handle the rest.
-        </motion.p>
-
-        {/* CTAs */}
-        <motion.div
-          variants={fadeInUp}
-          transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-14 flex flex-wrap items-center gap-3"
-        >
+      <div className="mb-16 grid gap-6 lg:grid-cols-[auto_1fr] lg:items-center">
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="/docs/getting-started/quick-start"
+            className="inline-flex items-center gap-2 rounded-md bg-(--green) px-4 py-2.5 text-sm font-medium text-(--primary-foreground) transition-colors hover:bg-(--green-glow)"
+          >
+            Quick start
+            <ArrowRight size={14} />
+          </a>
           <a
             href="/docs"
-            className="group inline-flex items-center gap-2 rounded-md bg-(--green) px-5 py-2.5 font-mono text-sm font-semibold text-[oklch(0.1_0_0)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_20px_4px_oklch(0.55_0.15_145_/_0.3)]"
+            className="inline-flex items-center rounded-md border border-(--surface-border) px-4 py-2.5 text-sm font-medium transition-colors hover:bg-(--surface-raised)"
           >
-            Get Started
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
+            Documentation
           </a>
-          <a
-            href="https://github.com/ByteTheCookies/CookieFarm"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-md border border-(--surface-border) bg-(--surface) px-5 py-2.5 font-mono text-sm text-foreground transition-all duration-300 hover:scale-105 hover:border-[var(--green)]/50 hover:text-(--green)"
-          >
-            <SiGithub size={14} />
-            View on GitHub
-          </a>
-        </motion.div>
+        </div>
+        <div className="max-w-xl lg:justify-self-end lg:w-full">
+          <Install />
+        </div>
+      </div>
 
-        {/* Carousel */}
-        <motion.div
-          variants={scaleIn}
-          transition={{ duration: 0.7, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Carousel />
-        </motion.div>
-      </motion.div>
+      <Screens />
     </section>
   );
 }
 
-// ─── Feature Grid ─────────────────────────────────────────────────────────
+// ─── How a round works ────────────────────────────────────────────────────────
 
-const features = [
+const steps: { title: string; command: string; body: ReactNode; href: string }[] = [
   {
-    icon: Server,
-    title: "Go Client and Server Core",
-    description:
-      "High-performance scheduler written in Go. Handles exploit parallelism, flag collection and timed execution cycles without breaking a sweat.",
+    title: 'Write',
+    command: 'ckc exploit create -n notes',
+    body: 'Creates a template with one function. It gets the target IP, port, service name and the flag IDs for that team.',
+    href: '/docs/exploits/creating',
   },
   {
-    icon: Code2,
-    title: "Python SDK",
-    description:
-      "A dead-simple client library. Import, subclass, write your attack logic. That's it.",
+    title: 'Test',
+    command: 'ckc exploit test -e notes -n NotesService',
+    body: 'Runs it once against the NOP team, so you see its output before it touches anyone else.',
+    href: '/docs/exploits/running',
   },
   {
-    icon: Zap,
-    title: "Zero Distraction",
-    description:
-      "No YAML sprawl. No boilerplate. Your only job is the exploit function.",
+    title: 'Run',
+    command: 'ckc exploit run -e notes -n NotesService -t 60 -W 20',
+    body: 'Runs it every 60 seconds against every team, 20 targets at a time. Flags stream to the server over TCP.',
+    href: '/docs/exploits/running',
   },
   {
-    icon: Flag,
-    title: "Auto Flag Submission",
-    description:
-      "Flags are detected, deduplicated, and submitted to the scoreboard automatically every tick.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Live Dashboard",
-    description:
-      "Monitor exploit runs, flag counts and errors from a clean web UI in real time.",
-  },
-  {
-    icon: Users,
-    title: "Team-Ready",
-    description:
-      "Designed for competition environments. Deploys fast, scales with your team.",
+    title: 'Submit',
+    command: 'cks',
+    body: 'The server drops duplicates, sends flags to the checker in batches and records ACCEPTED or DENIED for each.',
+    href: '/docs/architecture/flag-pipeline',
   },
 ];
 
-function FeatureGrid() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
+function Round() {
   return (
     <section className="border-t border-(--surface-border)">
       <div className="mx-auto max-w-6xl px-6 py-20">
-        <MotionSection>
-          <p className="mb-2 font-mono text-xs uppercase tracking-widest text-(--green)">
-            Features
-          </p>
-          <h2 className="mb-12 text-balance text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Everything handled. Nothing in the way.
-          </h2>
-        </MotionSection>
-
-        <motion.div
-          ref={ref}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          variants={staggerContainer}
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {features.map((f, index) => (
-            <motion.div
-              key={f.title}
-              variants={staggerItem}
-              transition={{ duration: 0.5, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="group rounded-lg border border-(--surface-border) bg-(--surface) p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--green)]/40 hover:shadow-[0_4px_20px_-4px_oklch(0.55_0.15_145_/_0.15)]"
-            >
-              <motion.div
-                className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--green)]/20 bg-(--green)/10 text-(--green) transition-all duration-300 group-hover:scale-110 group-hover:bg-(--green)/20"
-                whileHover={{ rotate: [0, -10, 10, 0] }}
-                transition={{ duration: 0.4 }}
-              >
-                <f.icon size={16} />
-              </motion.div>
-              <h3 className="mb-2 font-mono text-sm font-semibold text-foreground">
-                {f.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {f.description}
-              </p>
-            </motion.div>
+        <h2 className="mb-3 text-2xl font-semibold tracking-tight md:text-3xl">How a round works</h2>
+        <p className="mb-12 max-w-2xl text-muted-foreground">
+          <code className="font-mono text-sm text-foreground">ckc</code> runs your exploits,{' '}
+          <code className="font-mono text-sm text-foreground">cks</code> collects and submits the flags.
+        </p>
+        <ol className="grid gap-px overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface-border) md:grid-cols-2 lg:grid-cols-4">
+          {steps.map((s, i) => (
+            <li key={s.title} className="flex flex-col bg-background p-6">
+              <span className="mb-4 font-mono text-xs text-muted-foreground">0{i + 1}</span>
+              <h3 className="mb-2 font-medium">{s.title}</h3>
+              <p className="mb-5 flex-1 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
+              <code className="mb-4 block overflow-x-auto rounded-md bg-(--surface) px-3 py-2 font-mono text-xs whitespace-nowrap text-foreground">
+                {s.command}
+              </code>
+              <a href={s.href} className="text-sm text-(--green) hover:underline">
+                Read more
+              </a>
+            </li>
           ))}
-        </motion.div>
+        </ol>
       </div>
     </section>
   );
 }
 
+// ─── Exploit code ─────────────────────────────────────────────────────────────
 
-// ─── Code Showcase ────────────────────────────────────────────────────────
-
-function CodeShowcase() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const checklistItems = ["Target iteration handled automatically", "Flags deduplicated before submission", "Parallel execution across all IPs"];
-
+function Exploit({ code }: { code: ReactNode }) {
   return (
-    <section className="border-t border-(--surface-border)" ref={ref}>
+    <section className="border-t border-(--surface-border)">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[2fr_3fr] lg:items-start">
+        <div>
+          <h2 className="mb-4 text-2xl font-semibold tracking-tight md:text-3xl">An exploit is a function</h2>
+          <div className="space-y-4 leading-relaxed text-muted-foreground">
+            <p>
+              Decorate it with <code className="font-mono text-sm text-foreground">@exploit_manager</code> and print
+              what you find. Anything in the output that matches the game&apos;s flag regex is picked up; the rest is
+              ignored.
+            </p>
+            <p>
+              The runtime handles the list of targets, the worker threads, the flag IDs and the timing between rounds. If a library is not
+              thread-safe, such as Sage, add <code className="font-mono text-sm text-foreground">--process_mode</code>{' '}
+              to run workers as processes.
+            </p>
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface)">
+          <div className="border-b border-(--surface-border) px-4 py-2.5 font-mono text-xs text-muted-foreground">
+            ~/.config/cookiefarm/exploits/notes.py
+          </div>
+          <div className="overflow-x-auto p-5 text-[13px] leading-relaxed [&_pre]:bg-transparent!">{code}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Details ──────────────────────────────────────────────────────────────────
+
+const details = [
+  {
+    term: 'Flag transport',
+    body: 'CKP, a small binary protocol over TCP on port 7777. Pass -S to fall back to plain HTTP.',
+    href: '/docs/architecture/flag-pipeline',
+  },
+  {
+    term: 'Duplicates',
+    body: 'The flag itself is the primary key in SQLite, so a flag captured twice is stored and submitted once.',
+    href: '/docs/server/overview',
+  },
+  {
+    term: 'Checker protocols',
+    body: 'Submission goes through a Go plugin. Write one for your game in a single function.',
+    href: '/docs/server/protocol-development',
+  },
+  {
+    term: 'Flag IDs',
+    body: 'flagids_format describes where flag IDs sit in the game’s JSON, so each exploit only gets those of its target.',
+    href: '/docs/server/configuration',
+  },
+  {
+    term: 'Live config',
+    body: 'Change tick time, regex or services from the dashboard. Connected clients receive the new config at once.',
+    href: '/docs/dashboard/config-management',
+  },
+  {
+    term: 'Exploit history',
+    body: 'Upload exploits to the dashboard to keep every version and share them with the team.',
+    href: '/docs/dashboard/exploit-management',
+  },
+];
+
+function Details() {
+  return (
+    <section className="border-t border-(--surface-border)">
       <div className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          {/* Left */}
-          <motion.div
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            variants={slideInLeft}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-(--green)">
-              SDK
-            </p>
-            <h2 className="mb-4 text-balance text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-              Write an exploit in under 10 lines.
-            </h2>
-            <p className="text-pretty leading-relaxed text-muted-foreground">
-              {"CookieFarm's Python SDK handles everything from target iteration to flag submission. Just decorator "}
-              <code className="rounded bg-(--surface-raised) px-1.5 py-0.5 font-mono text-sm text-(--green)">
-                exploit_manager
-              </code>
-              {", and run."}
-            </p>
-
-            <motion.div
-              className="mt-8 flex flex-col gap-3"
-              initial="hidden"
-              animate={isInView ? "visible" : "hidden"}
-              variants={staggerContainer}
-            >
-              {checklistItems.map((item, index) => (
-                <motion.div
-                  key={item}
-                  className="flex items-start gap-2.5"
-                  variants={staggerItem}
-                  transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
-                >
-                  <motion.span
-                    className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-(--green)/15 text-(--green)"
-                    initial={{ scale: 0 }}
-                    animate={isInView ? { scale: 1 } : { scale: 0 }}
-                    transition={{ duration: 0.3, delay: 0.5 + index * 0.1, type: "spring" }}
-                  >
-                    <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                      <path
-                        d="M1.5 4L3 5.5L6.5 2"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </motion.span>
-                  <span className="text-sm leading-relaxed text-muted-foreground">
-                    {item}
-                  </span>
-                </motion.div>
-              ))}
-            </motion.div>
-          </motion.div>
-
-          {/* Right: code block */}
-          <motion.div
-            className="overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-all duration-300 hover:border-(--green)/30 hover:shadow-[0_4px_30px_-8px_oklch(0.55_0.15_145_/_0.2)]"
-            initial="hidden"
-            animate={isInView ? "visible" : "hidden"}
-            variants={slideInRight}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="flex items-center gap-1.5 border-b border-(--surface-border) px-4 py-2.5">
-              <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-              <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-              <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-xs text-muted-foreground">
-                exploit.py
-              </span>
+        <h2 className="mb-12 text-2xl font-semibold tracking-tight md:text-3xl">Details that matter during a game</h2>
+        <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {details.map((d) => (
+            <div key={d.term} className="border-t border-(--surface-border) pt-5">
+              <dt className="mb-2 font-medium">
+                <a href={d.href} className="hover:text-(--green)">
+                  {d.term}
+                </a>
+              </dt>
+              <dd className="text-sm leading-relaxed text-muted-foreground">{d.body}</dd>
             </div>
-            <pre className="p-5 text-sm leading-relaxed">
-              <code className="font-mono">
-                <span className="text-muted-foreground">#!/usr/bin/env python3</span>
-                {"\n"}
-                <span className="text-[oklch(0.7_0.12_260)]">import</span>
-                <span className="text-foreground"> requests</span>
-                {"\n"}
-                <span className="text-[oklch(0.7_0.12_260)]">from</span>
-                <span className="text-foreground"> cookiefarm </span>
-                <span className="text-[oklch(0.7_0.12_260)]">import</span>
-                <span className="text-foreground"> exploit_manager</span>
-                {"\n\n"}
-                <span className="text-foreground">@exploit_manager</span>
-                {"\n"}
-                <span className="text-[oklch(0.7_0.12_260)]">def</span>
-                <span className="text-[oklch(0.85_0.14_90)]"> exploit</span>
-                <span className="text-foreground">{"(ip: str, port: int, name: str, flag_ids:str):"}</span>
-                {"\n"}
-                <span className="text-foreground">{"    base_url = f\"http://{ip}:{port}\""}</span>
-                {"\n\n"}
-                <span className="text-foreground">{"    r = requests.get(f\"{base_url}/get-flag\")"}</span>
-                {"\n"}
-                <span className="text-foreground">{"    print(r.text)"}</span>
-                {"\n\n"}
-                <span className="text-muted-foreground"># run: </span>
-                <span className="text-(--green)">
-                  ckc exploit run -e exploit -n service
-                </span>
-              </code>
-            </pre>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Architecture ─────────────────────────────────────────────────────────
-
-function Architecture() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  const nodes = [
-    {
-      label: "Python Exploit",
-      sub: "You write this",
-      icon: Code2,
-    },
-    {
-      label: "Go Server",
-      sub: "CookieFarm runs this",
-      icon: Server,
-    },
-    {
-      label: "Scoreboard",
-      sub: "Flags land here",
-      icon: Flag,
-    },
-  ];
-
-  return (
-    <section className="border-t border-(--surface-border)" ref={ref}>
-      <div className="mx-auto max-w-6xl px-6 py-20">
-        <MotionSection>
-          <p className="mb-2 font-mono text-xs uppercase tracking-widest text-(--green)">
-            Architecture
-          </p>
-          <h2 className="mb-12 text-balance text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Simple by design.
-          </h2>
-        </MotionSection>
-
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:justify-center">
-          {nodes.map((node, i) => (
-            <motion.div
-              key={node.label}
-              className="flex items-center gap-4"
-              initial="hidden"
-              animate={isInView ? "visible" : "hidden"}
-              variants={fadeInUp}
-              transition={{ duration: 0.6, delay: 0.2 + i * 0.15, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {/* Node box */}
-              <motion.div
-                className="group flex w-48 flex-col items-center rounded-lg border border-(--surface-border) bg-(--surface) p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[var(--green)]/40 hover:shadow-[0_4px_20px_-4px_oklch(0.55_0.15_145_/_0.15)]"
-                whileHover={{ scale: 1.02 }}
-              >
-                <motion.div
-                  className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-md border border-[var(--green)]/20 bg-(--green)/10 text-(--green) transition-transform duration-300 group-hover:scale-110"
-                  initial={{ rotate: -10, opacity: 0 }}
-                  animate={isInView ? { rotate: 0, opacity: 1 } : { rotate: -10, opacity: 0 }}
-                  transition={{ duration: 0.5, delay: 0.4 + i * 0.15 }}
-                >
-                  <node.icon size={18} />
-                </motion.div>
-                <p className="font-mono text-sm font-semibold text-foreground">
-                  {node.label}
-                </p>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {node.sub}
-                </p>
-              </motion.div>
-              {/* Arrow between nodes */}
-              {i < nodes.length - 1 && (
-                <motion.div
-                  className="flex shrink-0 items-center text-(--green)"
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
-                  transition={{ duration: 0.4, delay: 0.5 + i * 0.2 }}
-                >
-                  <motion.svg
-                    width="32"
-                    height="16"
-                    viewBox="0 0 32 16"
-                    fill="none"
-                    className="hidden sm:block"
-                    animate={{ x: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    <path
-                      d="M0 8H28M28 8L20 2M28 8L20 14"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </motion.svg>
-                  {/* Mobile: down arrow */}
-                  <motion.svg
-                    width="16"
-                    height="32"
-                    viewBox="0 0 16 32"
-                    fill="none"
-                    className="block sm:hidden"
-                    animate={{ y: [0, 4, 0] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  >
-                    <path
-                      d="M8 0V28M8 28L2 20M8 28L14 20"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </motion.svg>
-                </motion.div>
-              )}
-            </motion.div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );
 }
 
-// ─── Footer CTA ───────────────────────────────────────────────────────────
-
-function FooterCTA() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <section className="border-t border-(--surface-border)" ref={ref}>
-      <div className="mx-auto max-w-6xl px-6 py-24 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <motion.div
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Terminal
-              size={32}
-              className="mx-auto mb-6 text-(--green)"
-              strokeWidth={1.5}
-            />
-          </motion.div>
-          <motion.h2
-            className="mb-6 text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          >
-            Ready to dominate the scoreboard?
-          </motion.h2>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.5, delay: 0.3, type: "spring" }}
-          >
-            <a
-              href="/docs"
-              className="group inline-flex items-center gap-2 rounded-md bg-(--green) px-6 py-3 font-mono text-sm font-semibold text-[oklch(0.1_0_0)] transition-all duration-300 hover:scale-105 hover:shadow-[0_0_24px_6px_oklch(0.55_0.15_145_/_0.35)]"
-            >
-              Read the Docs
-              <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-            </a>
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-// ─── Footer ───────────────────────────────────────────────────────────────
+// ─── Footer ───────────────────────────────────────────────────────────────────
 
 function Footer() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
   return (
-    <motion.footer
-      ref={ref}
-      className="border-t border-(--surface-border)"
-      initial={{ opacity: 0 }}
-      animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row">
-        <motion.span
-          className="font-mono text-sm font-semibold text-(--green)"
-          whileHover={{ scale: 1.05 }}
-        >
-          CookieFarm
-        </motion.span>
-        <p className="font-mono text-xs text-muted-foreground">
-          Built by{" "}
-          <a
-            href="https://github.com/ByteTheCookies"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground transition-colors hover:text-(--green)"
-          >
+    <footer className="border-t border-(--surface-border)">
+      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          <span className="font-mono font-bold text-(--green)">CookieFarm</span> · GPL-3.0 · made by{' '}
+          <a href="https://github.com/ByteTheCookies" className="text-foreground hover:text-(--green)">
             ByteTheCookies
           </a>
-          {" · "}
-          <a
-            href="https://github.com/ByteTheCookies/CookieFarm"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground transition-colors hover:text-(--green)"
-          >
+        </p>
+        <nav className="flex gap-6">
+          <a href="/docs/getting-started/quick-start" className="hover:text-foreground">
+            Quick start
+          </a>
+          <a href="/docs/faq" className="hover:text-foreground">
+            FAQ
+          </a>
+          <a href={repoUrl} className="hover:text-foreground">
             GitHub
           </a>
-        </p>
+        </nav>
       </div>
-    </motion.footer>
+    </footer>
   );
 }
 
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
-// ─── Page ─────────────────────────────────────────────────────────────────
-
-export default function HomePage() {
+/** `code` is the highlighted exploit example, rendered by Astro */
+export default function Landing({ code }: { code: ReactNode }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <main>
         <Hero />
-        <FeatureGrid />
-        <CodeShowcase />
-        <Architecture />
-        <FooterCTA />
+        <Round />
+        <Exploit code={code} />
+        <Details />
       </main>
       <Footer />
     </div>

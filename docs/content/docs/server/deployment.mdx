@@ -1,16 +1,14 @@
 ---
 title: Server Deployment
-description: Practical CookieFarm server deployment with Docker Compose.
+description: Run the CookieFarm server with Docker Compose.
 ---
 
-# Server Deployment
+## Compose files
 
-## Available compose files
-
-Repository includes:
-
-- `cookiefarm/compose.yml` (prebuilt image)
-- `cookiefarm/compose.build.yml` (local build)
+| File | Use |
+| --- | --- |
+| `cookiefarm/compose.yml` | Prebuilt image |
+| `cookiefarm/compose.build.yml` | Build from source |
 
 ## Quick start
 
@@ -19,30 +17,26 @@ cd cookiefarm
 docker compose up -d
 ```
 
-Local build mode:
+To build from source:
 
 ```bash
 docker compose -f compose.build.yml up -d --build
 ```
 
-## Recommended persistence
+## Persistence
 
-Mount volumes for:
+Mount the SQLite database, `config.yml` and `.env` as volumes so they survive a container restart.
 
-- SQLite DB
-- `config.yml`
-- `.env`
-
-## Post-deploy check
+## Check it is up
 
 ```bash
 curl -i --max-time 5 http://127.0.0.1:8080/api/v1/
 ```
 
-Expected: JSON response indicating server is online.
+A JSON response means the server is up.
 
-## Minimum hardening
+## Hardening
 
-- use a strong `.env` password
-- restrict dashboard/API access to team network
-- schedule regular SQLite backups
+- Use a strong `PASSWORD`.
+- Expose the HTTP port and CKP (TCP `7777`) only on your team network. CKP has no authentication or encryption.
+- Back up the SQLite database during the game.

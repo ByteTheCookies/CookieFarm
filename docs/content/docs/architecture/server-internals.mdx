@@ -1,33 +1,28 @@
 ---
 title: Server Internals
-description: CookieFarm server internals process lifecycle, API, CKP, DB and submission loops.
+description: How cks boots, authenticates, ingests flags and submits them.
 ---
 
-# Server Internals
+## Boot sequence
 
-## Boot Sequence (`cks`)
-
-1. load env/config and logger
-2. initialize SQLite DB + store
-3. initialize runner (`core.Runner`)
-4. start CKP TCP server on port `7777`
-5. create Fiber app and static frontend fallback
-6. register API routes
-7. start HTTP server and graceful shutdown handlers
+1. Load env, config and logger.
+2. Open the SQLite database and store.
+3. Create the runner (`core.Runner`).
+4. Start the CKP TCP server on port `7777`.
+5. Create the Fiber app with the frontend fallback.
+6. Register the API routes.
+7. Start the HTTP server and the graceful shutdown handlers.
 
 Files: `cookiefarm/server/cmd/root.go`, `server/api/server.go`.
 
-## Authentication Model
+## Authentication
 
-- login via `POST /api/v1/auth/login`
-- JWT stored in cookie `token`
-- JWT accepted from cookie or `Authorization: Bearer`
+`POST /api/v1/auth/login` returns a JWT in the `token` cookie. Protected routes accept it from that cookie or from an `Authorization: Bearer` header.
 
-Protected API endpoints reject unauthenticated requests. The frontend handles login state through the API.
-
-## Essential Route Map
+## Routes
 
 Public:
+
 - `GET /api/v1/`
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/logout`
@@ -36,7 +31,8 @@ Public:
 - `GET /api/v1/swagger`
 - `GET /api/v1/swagger/doc.json`
 
-Private (JWT):
+Authenticated (JWT):
+
 - `GET /api/v1/config`
 - `GET /api/v1/config/full`
 - `POST /api/v1/config`
@@ -51,63 +47,57 @@ Private (JWT):
 - `POST /api/v1/exploit/upload`
 - `DELETE /api/v1/exploit/:id`
 
-Frontend:
-- `GET /*` serves the React/Vite app unless the path is an API/static asset path.
+Everything else (`GET /*`) serves the React app.
 
-## Concurrency Model
+The full schema is in the [API Reference](/docs/server/api-reference).
 
-## HTTP path
+## Concurrency
 
-Fiber handles concurrent requests; DB store is shared safely through Go SQL driver primitives.
+### HTTP
 
-## CKP path
+Fiber serves requests concurrently. The database store is shared through the Go SQL driver's connection pool.
 
-CKP is the default live flag ingestion path:
+### CKP
+
+The default path for live flags:
 
 - raw TCP listener on port `7777`
-- compact binary flag frames delimited by `0xBB 0x54 0xCC`
-- worker pool for accepted TCP connections
-- connected clients registry for config broadcasts
-- newline-delimited shared config JSON from server to client after `POST /api/v1/config`
+- binary flag frames delimited by `0xBB 0x54 0xCC`
+- a worker pool for accepted connections
+- a registry of connected clients, used to broadcast config
+- after `POST /api/v1/config`, the server sends the new shared config to every client as one JSON line
 
-## Flag collector path
+### Flag collector
 
-`FlagCollector` uses mutex + timer + conditional flush.
+`FlagCollector` buffers flags behind a mutex and flushes when the buffer is full, when its timer fires, or when it stops.
 
-Flush triggers:
-- buffer full
-- periodic timer
-- collector stop
-
-## Runner internals
+### Runner
 
 `core.Runner` starts two cancellable loops:
 
-1. submit loop (`StartFlagProcessingLoop`)
-2. optional TTL cleanup (`ValidateFlagTTL`)
+1. the submit loop (`StartFlagProcessingLoop`)
+2. the TTL cleanup (`ValidateFlagTTL`), when `flag_ttl` is set
 
-When config is updated from dashboard (`POST /api/v1/config`), runner restarts with a new context.
+A config update (`POST /api/v1/config`) cancels both and starts them again with the new values.
 
-## DB Model
+## Database
 
-Main table: `flags`.
+One table, `flags`:
 
-Key fields:
-- `flag_code` PK
-- `status`
-- `submit_time`
-- `response_time`
-- `service_name`, `team_id`, `exploit_name`
-
-Dedup semantics: `INSERT OR IGNORE` by `flag_code`.
+| Column | Notes |
+| --- | --- |
+| `flag_code` | Primary key. Inserts use `INSERT OR IGNORE`, so duplicates are dropped |
+| `status` | `0` unsubmitted, `1` accepted, `2` denied, `3` error |
+| `submit_time`, `response_time` | Unix timestamps |
+| `service_name`, `team_id`, `exploit_name` | Where the flag came from |
 
 ## Frontend
 
-The server serves the React/Vite frontend from `cookiefarm/server/frontend`. Data is loaded through REST endpoints under `/api/v1`.
+The React/Vite app in `cookiefarm/server/frontend` is built into the server and talks to `/api/v1`.
 
-## Operational Notes
+## Notes
 
-- `CONFIG_FILE=config.yml` enables `config.yml` bootstrap.
-- If web config is incomplete (`url_flag_checker` empty), submit API stores flags but cannot forward them to checker.
-- `flag_ttl` is in ticks, not absolute seconds.
-- CKP has no transport authentication or encryption; expose port `7777` only on trusted networks or through a controlled tunnel.
+- `CONFIG_FILE=config.yml` loads `config.yml` at boot. Empty means the config comes from the dashboard.
+- With `url_flag_checker` empty, flags are stored but never submitted.
+- `flag_ttl` is in ticks, not seconds.
+- CKP has no authentication or encryption. Expose port `7777` only on a trusted network or through a tunnel.

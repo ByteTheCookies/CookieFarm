@@ -1,41 +1,35 @@
 ---
 title: Concepts
-description: Essential A/D concepts for using CookieFarm effectively.
+description: The A/D terms CookieFarm is built around.
 ---
-
-# Concepts
 
 ## Tick
 
-Periodic exploit execution interval.
-
-In CookieFarm this is controlled by client `-t` and server config (`tick_time`, `submit_flag_checker_time`).
+The interval at which the game rotates flags. Exploits should run once per tick: the client sets it with `-t`, and the server uses `tick_time` and `submit_flag_checker_time` to pace submission.
 
 ## Flag lifecycle
 
-`captured -> unsubmitted -> accepted/denied/error`
+```
+captured → UNSUBMITTED → ACCEPTED | DENIED | ERROR
+```
 
-Your goal is to minimize time from capture to accepted.
+A flag is `UNSUBMITTED` from the moment the server stores it until the next submit cycle sends it to the checker. The goal is to keep that window short. See [Flag Pipeline](/docs/architecture/flag-pipeline) for what each state means.
 
 ## NOP team
 
-Special team used for safe exploit validation.
+A team that runs the services but never patches them. `ckc exploit test` targets it, so you can check an exploit without touching other teams.
 
-`ckc exploit test` uses this flow.
+## Throughput vs. stability
 
-## Throughput vs stability
-
-More threads do not always mean more points.
-
-If you saturate network/checker, denied/error rates increase.
+More workers do not mean more points. Once the network or the checker is saturated, `DENIED` and `ERROR` rates go up. Raise `-W` step by step and watch the dashboard.
 
 ## Shared config
 
-Shared runtime parameters used by exploit engine:
+Parameters the server pushes to every client:
 
 - flag regex
-- service map
+- service name → port map
 - team IP format
 - flag IDs URL
 
-If these values are wrong, good exploits still fail to produce accepted flags.
+If any of these is wrong, a correct exploit still produces no accepted flags.
