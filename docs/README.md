@@ -17,6 +17,7 @@ bun install
 bun run dev      # http://localhost:4321
 bun run build    # static pages + Node server in dist/
 bun run start    # serve dist/ (PORT, HOST env vars)
+bun run compile  # after build: one executable, dist/docs-server (needs Bun 1.5), what the Docker image ships
 ```
 
 The OpenAPI pages are generated from `../cookiefarm/server/api/docs/swagger.json`.
