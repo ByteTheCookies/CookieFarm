@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "astro build",
+    "compile": "bun compile ./dist/server/entry.mjs --asset dist/client --outfile dist/docs-server",
     "dev": "astro dev",
     "start": "node ./dist/server/entry.mjs",
     "preview": "astro preview",
